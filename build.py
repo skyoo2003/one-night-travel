@@ -51,6 +51,14 @@ def weeks_recommended(answers, aliases):
     return len({week for week, _, family, _, names in answers if family and names & set(aliases)})
 
 
+def weekly(answers, slug, repeated):
+    """The repeated place this question's answers name most, with how many answers named it and how many there were, week by week."""
+    asked = [[names for w, s, _, _, names in answers if (w, s) == (week, slug)] for week in WEEKS]
+    seen = {r["name"]: [sum(bool(names & set(r["aliases"])) for names in week) for week in asked] for r in repeated}
+    place = max(seen, key=lambda name: sum(seen[name]))
+    return {"place": place, "seen": seen[place], "asked": [len(week) for week in asked]}
+
+
 def main():
     verified = json.loads((ROOT / "data/verified.json").read_text(encoding="utf-8"))
     answers, used = load_answers()
@@ -96,12 +104,13 @@ def main():
     for j, plan in enumerate(plans, len(origins)):
         plan["fromHome"] = {origin["id"]: from_home[i][j] for i, origin in enumerate(origins)}
 
-    repeated = [r | {"weeksSeen": weeks_recommended(answers, r["aliases"]), "answersSeen": len(mentions(answers, r["aliases"]))}
+    repeated = [{"name": r["name"], "weeksSeen": weeks_recommended(answers, r["aliases"]), "answersSeen": len(mentions(answers, r["aliases"]))}
                 for r in verified["repeated"]]
     output = {
         "credits": ["출처: GenRank.com", "한국관광공사 TourAPI", "이동 거리, 시간과 경로: OSRM, © OpenStreetMap contributors"],
         "weeks": WEEKS, "questions": len(used), "answers": len(answers), "rateNight": verified["rateNight"],
-        "origins": origins, "repeated": repeated, "plans": plans,
+        "origins": origins, "weekly": [{"slug": slug, "text": used[slug], **weekly(answers, slug, verified["repeated"])} for slug in verified["weekly"]],
+        "repeated": repeated, "plans": plans,
     }
     (ROOT / "data/plans.json").write_text(json.dumps(output, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     pages.write(output)

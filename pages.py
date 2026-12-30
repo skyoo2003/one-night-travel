@@ -201,21 +201,21 @@ def counts(data):
     return min(struck), max(struck), min(kept), max(kept)
 
 
-EXAMPLE = """1일차
-- 오전: 에버랜드에서 사파리와 판다 관람
-- 오후: 캐리비안 베이 실내 물놀이
-- 숙소: 근처 호텔에서 휴식
-2일차
-- 오전: 국립과천과학관 체험 전시
-- 오후: 서울대공원 동물원 산책 후 귀가"""
-
-
 def source(data):
     return f'<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>'
 
 
+def weekly_row(row, weeks):
+    cells = "".join(f'<span style="--week:{i}"><span class="sr">{date(week)} {asked}편 중 </span>{seen}<span class="sr">편</span></span>'
+                    for i, (week, seen, asked) in enumerate(zip(weeks, row["seen"], row["asked"])))
+    return f'''<li><p class="question">{out("https://www.genrank.com/ko-kr/q/" + row["slug"], row["text"], "")}</p><p class="total">{sum(row["asked"])}편 중 {sum(row["seen"])}편</p>
+<p class="answer"><s>{esc(row["place"])}</s></p><p class="cells">{cells}</p></li>'''
+
+
 def opening(data):
     first = data["plans"][0]
+    dates = "".join(f"<span>{int(week[5:7])}/{int(week[8:])}</span>" for week in data["weeks"])
+    rows = "".join(weekly_row(row, data["weeks"]) for row in data["weekly"])
     return f'''<header class="opening" id="opening">
 {{{{theme}}}}
 <svg class="road" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
@@ -226,27 +226,21 @@ def opening(data):
 </svg>
 <div class="wrap">
 <h1>뻔한 데 말고, <span>하룻밤</span></h1>
-<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> <span class="needs-js">AI가 짜 준 계획을 붙여 넣으면 AI가 매주 추천한 곳을 지우고, 대신 갈 곳을 보여 드립니다.</span></p>
+<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> AI가 4주 내내 추천한 {len(data["repeated"])}곳을 빼고 계획 {len(data["plans"])}개를 남겼습니다.</p>
 <div class="gantry">
-<form class="sign straight needs-js" id="paste">
-<label class="sign-label" for="pasted">AI가 짜 준 여행 계획</label>
-<p id="paste-help">지금은 예시입니다. 받은 계획으로 바꿔 보세요. 붙여 넣은 글은 이 브라우저 밖으로 나가지 않습니다.</p>
-<textarea id="pasted" rows="7" required aria-describedby="paste-help">{esc(EXAMPLE)}</textarea>
-<button class="button" id="strike" disabled>매주 나온 곳 지우기</button>
-</form>
-<div class="sign straight" id="struck" hidden>
-<p class="verdict" id="verdict" tabindex="-1"></p>
-<div class="struck-lines" id="struck-lines" tabindex="0" role="region" aria-label="지운 곳이 있는 줄"></div>
-{source(data)}
-<button class="text-link" id="again" type="button">다른 계획 붙여 넣기</button>
+<div class="sign straight">
+<div class="weekly-head"><h2>이렇게 물으면 매주 같은 곳</h2><p class="weekly-dates" aria-hidden="true">{dates}</p></div>
+<ul class="weekly">{rows}</ul>
+<p class="source">AI 6곳에 매주 물어 이름이 나온 답변을 셌습니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
 </div>
-<div class="exit" id="exit">
+<div class="exit">
 <p class="exit-tab">대신 나가는 곳</p>
 <div class="exit-panel">
+<div class="choose needs-js">{{{{choose}}}}</div>
 <p class="exit-region"><span id="exit-region">{esc(region(first["main"]["address"]))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M8 5h11v11"/></svg></p>
 <p class="exit-name" id="exit-name">{esc(first["main"]["name"])}</p>
 <p id="exit-rest">{esc(first["stays"][0]["name"])}에서 자고, 다음 날 {esc(first["day2"]["name"])}</p>
-<a class="button dark" href="#choose">막내 나이에 맞추기</a>
+<a class="button dark" href="#plan">이 계획 보기</a>
 </div>
 </div>
 </div>
@@ -255,7 +249,7 @@ def opening(data):
 
 
 def repeated(data):
-    """The whole list the pasted plan is checked against."""
+    """Every place taken off the plans."""
     low, high, kept_low, kept_high = counts(data)
     names = "".join(f'<li><s>{esc(r["name"])}</s> <small>{r["answersSeen"]}<span class="sr">편</span></small></li>' for r in data["repeated"])
     return f'''<section class="everywhere" aria-labelledby="everywhere-title">
@@ -306,8 +300,11 @@ def render(data, plan=None):
     }
     template = (ROOT / "template.html").read_text(encoding="utf-8")
     theme = re.search(r"<!-- theme -->\n(.*?)<!-- /theme -->\n", template, re.S)
+    choose = re.search(r'<section class="choose.*?<div class="wrap">\n(.*?)  </div>\n</section>\n', template, re.S)
     page = template.replace(theme[0], "")
-    values["header"] = values["header"].replace("{{theme}}", theme[1].strip())
+    if not plan:
+        page = page.replace(choose[0], "")  # the first screen has it on the exit sign
+    values["header"] = values["header"].replace("{{theme}}", theme[1].strip()).replace("{{choose}}", choose[1].strip().replace("{{origins}}", values["origins"]))
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], page)
 
 

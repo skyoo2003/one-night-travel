@@ -53,42 +53,20 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
 </svg>
 <div class="wrap">
 <h1>뻔한 데 말고, <span>하룻밤</span></h1>
-<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> <span class="needs-js">AI가 짜 준 계획을 붙여 넣으면 AI가 매주 추천한 곳을 지우고, 대신 갈 곳을 보여 드립니다.</span></p>
+<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> AI가 4주 내내 추천한 22곳을 빼고 계획 12개를 남겼습니다.</p>
 <div class="gantry">
-<form class="sign straight needs-js" id="paste">
-<label class="sign-label" for="pasted">AI가 짜 준 여행 계획</label>
-<p id="paste-help">지금은 예시입니다. 받은 계획으로 바꿔 보세요. 붙여 넣은 글은 이 브라우저 밖으로 나가지 않습니다.</p>
-<textarea id="pasted" rows="7" required aria-describedby="paste-help">1일차
-- 오전: 에버랜드에서 사파리와 판다 관람
-- 오후: 캐리비안 베이 실내 물놀이
-- 숙소: 근처 호텔에서 휴식
-2일차
-- 오전: 국립과천과학관 체험 전시
-- 오후: 서울대공원 동물원 산책 후 귀가</textarea>
-<button class="button" id="strike" disabled>매주 나온 곳 지우기</button>
-</form>
-<div class="sign straight" id="struck" hidden>
-<p class="verdict" id="verdict" tabindex="-1"></p>
-<div class="struck-lines" id="struck-lines" tabindex="0" role="region" aria-label="지운 곳이 있는 줄"></div>
-<p class="source">숫자는 AI 답변 1,006편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, 2026년 12월 27일까지 4주</p>
-<button class="text-link" id="again" type="button">다른 계획 붙여 넣기</button>
+<div class="sign straight">
+<div class="weekly-head"><h2>이렇게 물으면 매주 같은 곳</h2><p class="weekly-dates" aria-hidden="true"><span>12/6</span><span>12/13</span><span>12/20</span><span>12/27</span></p></div>
+<ul class="weekly"><li><p class="question"><a class="" href="https://www.genrank.com/ko-kr/q/entertainment-best-general-10" target="_blank" rel="noopener">국내 테마파크 추천해 줘<span class="sr"> (새 창)</span></a></p><p class="total">24편 중 24편</p>
+<p class="answer"><s>에버랜드</s></p><p class="cells"><span style="--week:0"><span class="sr">2026년 12월 6일 6편 중 </span>6<span class="sr">편</span></span><span style="--week:1"><span class="sr">2026년 12월 13일 6편 중 </span>6<span class="sr">편</span></span><span style="--week:2"><span class="sr">2026년 12월 20일 6편 중 </span>6<span class="sr">편</span></span><span style="--week:3"><span class="sr">2026년 12월 27일 6편 중 </span>6<span class="sr">편</span></span></p></li><li><p class="question"><a class="" href="https://www.genrank.com/ko-kr/q/entertainment-best-general-14" target="_blank" rel="noopener">아이랑 가기 좋은 동물원 추천해 줘<span class="sr"> (새 창)</span></a></p><p class="total">24편 중 22편</p>
+<p class="answer"><s>서울대공원</s></p><p class="cells"><span style="--week:0"><span class="sr">2026년 12월 6일 6편 중 </span>6<span class="sr">편</span></span><span style="--week:1"><span class="sr">2026년 12월 13일 6편 중 </span>5<span class="sr">편</span></span><span style="--week:2"><span class="sr">2026년 12월 20일 6편 중 </span>6<span class="sr">편</span></span><span style="--week:3"><span class="sr">2026년 12월 27일 6편 중 </span>5<span class="sr">편</span></span></p></li><li><p class="question"><a class="" href="https://www.genrank.com/ko-kr/q/travel-attractions-best-general-2" target="_blank" rel="noopener">비 오는 날 가기 좋은 실내 명소 추천해 줘<span class="sr"> (새 창)</span></a></p><p class="total">24편 중 20편</p>
+<p class="answer"><s>국립중앙박물관</s></p><p class="cells"><span style="--week:0"><span class="sr">2026년 12월 6일 6편 중 </span>5<span class="sr">편</span></span><span style="--week:1"><span class="sr">2026년 12월 13일 6편 중 </span>5<span class="sr">편</span></span><span style="--week:2"><span class="sr">2026년 12월 20일 6편 중 </span>5<span class="sr">편</span></span><span style="--week:3"><span class="sr">2026년 12월 27일 6편 중 </span>5<span class="sr">편</span></span></p></li></ul>
+<p class="source">AI 6곳에 매주 물어 이름이 나온 답변을 셌습니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, 2026년 12월 27일까지 4주</p>
 </div>
-<div class="exit" id="exit">
+<div class="exit">
 <p class="exit-tab">대신 나가는 곳</p>
 <div class="exit-panel">
-<p class="exit-region"><span id="exit-region">양평</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M8 5h11v11"/></svg></p>
-<p class="exit-name" id="exit-name">양평양떼목장</p>
-<p id="exit-rest">소노벨 양평에서 자고, 다음 날 양평친환경농업박물관</p>
-<a class="button dark" href="#choose">막내 나이에 맞추기</a>
-</div>
-</div>
-</div>
-</div>
-</header>
-
-<section class="choose needs-js" id="choose" aria-label="우리 가족에 맞추기">
-  <div class="wrap">
-    <label>막내 나이
+<div class="choose needs-js"><label>막내 나이
       <select id="age">
         <option value="">고르지 않음</option>
         <option value="0">만 0세</option>
@@ -107,9 +85,17 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
       </select>
     </label>
     <p>막내가 이용할 수 없는 곳이 든 계획은 뺍니다. 막내가 즐길 만한 곳이 많고 집에서 가까운 계획을 먼저 보여 줍니다. 고른 값은 이 브라우저에만 저장합니다.</p>
-    <p class="notice" id="notice" role="status"></p>
-  </div>
-</section>
+    <p class="notice" id="notice" role="status"></p></div>
+<p class="exit-region"><span id="exit-region">양평</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M8 5h11v11"/></svg></p>
+<p class="exit-name" id="exit-name">양평양떼목장</p>
+<p id="exit-rest">소노벨 양평에서 자고, 다음 날 양평친환경농업박물관</p>
+<a class="button dark" href="#plan">이 계획 보기</a>
+</div>
+</div>
+</div>
+</div>
+</header>
+
 
 <main class="plan" id="plan">
 <div class="wrap plan-body" id="plan-body" data-plan="sheep">

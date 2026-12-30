@@ -63,213 +63,167 @@
    "lat": 37.6243
   }
  ],
+ "weekly": [
+  {
+   "slug": "entertainment-best-general-10",
+   "text": "국내 테마파크 추천해 줘",
+   "place": "에버랜드",
+   "seen": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "asked": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "slug": "entertainment-best-general-14",
+   "text": "아이랑 가기 좋은 동물원 추천해 줘",
+   "place": "서울대공원",
+   "seen": [
+    6,
+    5,
+    6,
+    5
+   ],
+   "asked": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "slug": "travel-attractions-best-general-2",
+   "text": "비 오는 날 가기 좋은 실내 명소 추천해 줘",
+   "place": "국립중앙박물관",
+   "seen": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "asked": [
+    6,
+    6,
+    6,
+    6
+   ]
+  }
+ ],
  "repeated": [
   {
    "name": "에버랜드",
-   "aliases": [
-    "에버랜드",
-    "용인에버랜드"
-   ],
    "weeksSeen": 4,
    "answersSeen": 53
   },
   {
    "name": "롯데월드 어드벤처",
-   "aliases": [
-    "롯데월드어드벤처",
-    "롯데월드",
-    "잠실롯데월드"
-   ],
-   "others": [
-    "롯데월드몰",
-    "롯데월드타워",
-    "롯데월드부산",
-    "롯데월드어드벤처부산",
-    "부산롯데월드",
-    "부산롯데월드어드벤처"
-   ],
    "weeksSeen": 4,
    "answersSeen": 88
   },
   {
    "name": "서울대공원",
-   "aliases": [
-    "서울대공원",
-    "서울대공원동물원",
-    "과천서울대공원"
-   ],
    "weeksSeen": 4,
    "answersSeen": 29
   },
   {
    "name": "아쿠아플라넷 일산",
-   "aliases": [
-    "아쿠아플라넷일산",
-    "한화아쿠아플라넷일산",
-    "일산아쿠아플라넷"
-   ],
    "weeksSeen": 4,
    "answersSeen": 22
   },
   {
    "name": "롯데월드 아쿠아리움",
-   "aliases": [
-    "롯데월드아쿠아리움"
-   ],
    "weeksSeen": 4,
    "answersSeen": 27
   },
   {
    "name": "코엑스 아쿠아리움",
-   "aliases": [
-    "코엑스아쿠아리움",
-    "씨라이프코엑스아쿠아리움",
-    "sealife코엑스아쿠아리움"
-   ],
    "weeksSeen": 4,
    "answersSeen": 48
   },
   {
    "name": "서울어린이대공원",
-   "aliases": [
-    "서울어린이대공원",
-    "서울어린이대공원동물원",
-    "어린이대공원"
-   ],
    "weeksSeen": 4,
    "answersSeen": 24
   },
   {
    "name": "국립과천과학관",
-   "aliases": [
-    "국립과천과학관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 23
   },
   {
    "name": "서울랜드",
-   "aliases": [
-    "서울랜드",
-    "과천서울랜드"
-   ],
    "weeksSeen": 4,
    "answersSeen": 20
   },
   {
    "name": "국립중앙박물관",
-   "aliases": [
-    "국립중앙박물관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 87
   },
   {
    "name": "캐리비안베이",
-   "aliases": [
-    "캐리비안베이",
-    "용인캐리비안베이"
-   ],
    "weeksSeen": 4,
    "answersSeen": 26
   },
   {
    "name": "웅진플레이도시",
-   "aliases": [
-    "웅진플레이도시",
-    "부천웅진플레이도시"
-   ],
    "weeksSeen": 4,
    "answersSeen": 15
   },
   {
    "name": "안성팜랜드",
-   "aliases": [
-    "안성팜랜드",
-    "농협경제지주안성팜랜드"
-   ],
    "weeksSeen": 4,
    "answersSeen": 12
   },
   {
    "name": "원마운트 워터파크",
-   "aliases": [
-    "원마운트워터파크",
-    "원마운트",
-    "일산원마운트"
-   ],
    "weeksSeen": 4,
    "answersSeen": 9
   },
   {
    "name": "국립어린이과학관",
-   "aliases": [
-    "국립어린이과학관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 10
   },
   {
    "name": "아침고요가족동물원",
-   "aliases": [
-    "아침고요가족동물원",
-    "아침고요동물원",
-    "가평아침고요가족동물원"
-   ],
    "weeksSeen": 4,
    "answersSeen": 7
   },
   {
    "name": "서울상상나라",
-   "aliases": [
-    "서울상상나라"
-   ],
    "weeksSeen": 4,
    "answersSeen": 8
   },
   {
    "name": "국립민속박물관(서울)",
-   "aliases": [
-    "국립민속박물관",
-    "국립민속박물관어린이박물관"
-   ],
-   "others": [
-    "국립민속박물관파주",
-    "파주국립민속박물관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 20
   },
   {
    "name": "서울숲",
-   "aliases": [
-    "서울숲"
-   ],
    "weeksSeen": 4,
    "answersSeen": 47
   },
   {
    "name": "테르메덴",
-   "aliases": [
-    "테르메덴",
-    "이천테르메덴"
-   ],
    "weeksSeen": 4,
    "answersSeen": 7
   },
   {
    "name": "경기도어린이박물관",
-   "aliases": [
-    "경기도어린이박물관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 7
   },
   {
    "name": "서대문자연사박물관",
-   "aliases": [
-    "서대문자연사박물관"
-   ],
    "weeksSeen": 4,
    "answersSeen": 8
   }
