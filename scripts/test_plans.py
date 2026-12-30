@@ -1,5 +1,5 @@
 """Checks the published data and pages against the agreed rules. Needs Node for rules.js. Run: python3 scripts/test_plans.py"""
-import datetime, html, json, math, os, pathlib, re, subprocess, unittest
+import datetime, html, json, math, os, pathlib, re, subprocess, unicodedata, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
@@ -19,7 +19,32 @@ console.log(JSON.stringify(choosePlans(JSON.parse(fs.readFileSync("data/plans.js
     return json.loads(done.stdout)
 
 
+def struck(text):
+    """The places the page strikes in a pasted plan, as (words in the text, place) pairs, after checking that no text is lost."""
+    script = """import { strike } from "./rules.js"; import fs from "node:fs";
+console.log(JSON.stringify(strike(process.argv[1], JSON.parse(fs.readFileSync("data/plans.json")).repeated)));"""
+    done = subprocess.run(["node", "--input-type=module", "-e", script, "--", text], cwd=ROOT, capture_output=True, text=True, check=True)
+    parts = json.loads(done.stdout)
+    assert "".join(part["text"] for part in parts) == unicodedata.normalize("NFC", text)
+    return [(part["text"], part["place"]) for part in parts if "place" in part]
+
+
 class PlansTest(unittest.TestCase):
+    def test_a_pasted_plan_loses_the_repeated_places(self):
+        self.assertEqual(struck("- 오전: **에버랜드**에서 판다\n- 오후: 캐리비안 베이"), [("에버랜드", "에버랜드"), ("캐리비안 베이", "캐리비안베이")])
+        self.assertEqual(struck("롯데월드 아쿠아리움 갔다가 롯데월드"), [("롯데월드 아쿠아리움", "롯데월드 아쿠아리움"), ("롯데월드", "롯데월드 어드벤처")])
+        self.assertEqual(struck(unicodedata.normalize("NFD", "서울숲 산책")), [("서울숲", "서울숲")])  # text copied from a Mac file name
+        self.assertEqual(struck("양평양떼목장에서 놀기"), [])
+        self.assertEqual(struck(""), [])
+
+    def test_a_different_place_with_a_similar_name_stays(self):
+        for text in ("부산 어린이대공원", "롯데월드 어드벤처 부산", "롯데월드타워 전망대", "국립민속박물관 파주"):
+            self.assertEqual(struck(text), [], text)
+
+    def test_a_strike_never_joins_two_items(self):
+        self.assertEqual(struck("서울대공원, 동물원"), [("서울대공원", "서울대공원")])
+        self.assertEqual(struck("과천\n서울대공원"), [("서울대공원", "서울대공원")])
+
     def test_enough_distinct_plans(self):
         self.assertGreaterEqual(len({p["main"]["name"] for p in DATA["plans"]}), 10)
         self.assertNotIn("수미마을", json.dumps(DATA, ensure_ascii=False))

@@ -195,19 +195,24 @@ def plan_body(plan, data):
 
 
 def counts(data):
-    """The two ranges the first screen compares."""
+    """The two ranges the list of repeated places compares."""
     struck = [r["answersSeen"] for r in data["repeated"]]
     kept = [spot["answersSeen"] for p in data["plans"] for spot in (p["main"], p["day2"])]
     return min(struck), max(struck), min(kept), max(kept)
 
 
+EXAMPLE = """1일차
+- 오전: 에버랜드에서 사파리와 판다 관람
+- 오후: 캐리비안 베이 실내 물놀이
+- 숙소: 근처 호텔에서 휴식
+2일차
+- 오전: 국립과천과학관 체험 전시
+- 오후: 서울대공원 동물원 산책 후 귀가"""
+
+
 def opening(data):
     first = data["plans"][0]
-    low, high, kept_low, kept_high = counts(data)
-    struck = "".join(
-        f'<li style="--at:{(i / len(data["repeated"])) ** 0.65:.3f};--tilt:{(-1.2, 0.8, -0.5, 1.3)[i % 4]}deg"><s>{esc(r["name"])}</s> <small>{r["answersSeen"]}<span class="sr">편</span></small></li>'
-        for i, r in enumerate(data["repeated"]))
-    return f'''<header class="opening ready" id="opening">
+    return f'''<header class="opening" id="opening">
 {{{{theme}}}}
 <svg class="road" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
 <path d="M330 420 570 0h40l170 420z" fill="#26292d"/>
@@ -217,27 +222,48 @@ def opening(data):
 </svg>
 <div class="wrap">
 <h1>뻔한 데 말고, <span>하룻밤</span></h1>
-<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> AI가 4주 내내 추천한 {len(data["repeated"])}곳을 빼고 계획 {len(data["plans"])}개를 남겼습니다.</p>
+<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> AI가 짜 준 계획을 붙여 넣으면 뻔한 곳을 지우고, 대신 갈 계획을 보여 드립니다.</p>
 <div class="gantry">
+<form class="sign straight needs-js" id="paste">
+<label class="sign-label" for="pasted">AI가 짜 준 여행 계획</label>
+<p id="paste-help">지금은 예시입니다. 받은 계획으로 바꿔 보세요. 붙여 넣은 글은 이 브라우저 밖으로 나가지 않습니다.</p>
+<textarea id="pasted" rows="7" required aria-describedby="paste-help">{esc(EXAMPLE)}</textarea>
+<button class="button" id="strike" disabled>뻔한 곳 지우기</button>
+</form>
+<div class="sign straight" id="struck" hidden>
+<p class="verdict" id="verdict" tabindex="-1"></p>
+<div class="struck-lines" id="struck-lines" tabindex="0" role="region" aria-label="뻔한 곳이 있는 줄"></div>
+<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
+<button class="text-link" id="again" type="button">다른 계획 붙여 넣기</button>
+</div>
+<div class="exit" id="exit">
+<p class="exit-tab">대신 나가는 곳</p>
+<div class="exit-panel">
+<p class="exit-region"><span id="exit-region">{esc(region(first["main"]["address"]))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M8 5h11v11"/></svg></p>
+<p class="exit-name" id="exit-name">{esc(first["main"]["name"])}</p>
+<p id="exit-rest">{esc(first["stays"][0]["name"])}에서 자고, 다음 날 {esc(first["day2"]["name"])}</p>
+<a class="button dark" href="#choose">막내 나이에 맞추기</a>
+</div>
+</div>
+</div>
+</div>
+</header>'''
+
+
+def repeated(data):
+    """The whole list the pasted plan is checked against."""
+    low, high, kept_low, kept_high = counts(data)
+    names = "".join(f'<li><s>{esc(r["name"])}</s> <small>{r["answersSeen"]}<span class="sr">편</span></small></li>' for r in data["repeated"])
+    return f'''<section class="everywhere" aria-labelledby="everywhere-title">
+<div class="wrap">
 <div class="sign straight">
-<p class="sign-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V4M5 11l7-8 7 8"/></svg>AI가 4주 내내 추천한 곳</p>
-<ul class="repeated">{struck}</ul>
+<h2 id="everywhere-title">AI가 4주 내내 추천한 {len(data["repeated"])}곳</h2>
+<ul class="repeated">{names}</ul>
 <p class="fact">뺀 곳은 {low}~{high}편, 남긴 곳은 {kept_low}~{kept_high}편</p>
 <p class="source">AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
 </div>
-<div class="exit" id="exit">
-<p class="exit-tab">나가는 곳</p>
-<div class="exit-panel">
-<p class="exit-region"><span>{esc(region(first["main"]["address"]))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M8 5h11v11"/></svg></p>
-<p class="exit-name">{esc(first["main"]["name"])}</p>
-<p>{esc(first["stays"][0]["name"])}에서 자고, 다음 날 {esc(first["day2"]["name"])}</p>
-<a class="button dark" href="#choose">계획 고르기</a>
 </div>
-</div>
-</div>
-<button class="skip needs-js" id="skip" type="button">건너뛰기</button>
-</div>
-</header>'''
+</section>'''
 
 
 BRAND = f'''<header class="brand">
@@ -270,7 +296,7 @@ def render(data, plan=None):
     values = {
         "image": f"og/{plan['id']}.png" if plan else "og.png", "imageRegion": esc(region(shown["main"]["address"])),
         "title": esc(title), "description": esc(description), "url": url, "linked": json.dumps(linked, ensure_ascii=False).replace("<", "\\u003c"),
-        "header": BRAND if plan else opening(data), "body": plan_body(shown, data), "exits": exits(data, shown),
+        "header": BRAND if plan else opening(data), "body": plan_body(shown, data), "exits": exits(data, shown), "repeated": "" if plan else repeated(data),
         "origins": "".join(f'<option value="{o["id"]}">{esc(o["name"])}</option>' for o in data["origins"]),
         "weeks": f"기준 주간은 {', '.join(date(w) for w in data['weeks'])}입니다. 여행지 질문 {data['questions']}개에 AI가 답한 {data['answers']:,}편을 셌습니다.",
     }

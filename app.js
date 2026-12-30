@@ -1,10 +1,10 @@
 import { drawPicker, drawPlanMap } from "./map.js";
-import { barredBy, choosePlans, funSpots, homeDrive, tooYoung } from "./rules.js";
+import { barredBy, choosePlans, funSpots, homeDrive, strike, tooYoung } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
 const pageOf = (id) => `${id}.html`;
 
-function start({ plans, origins }, area) {
+function start({ plans, origins, repeated }, area) {
   let current;
   let list;
   let opening = 0;
@@ -87,7 +87,46 @@ function start({ plans, origins }, area) {
       $("from-home").replaceChildren(`${origin.name}에서 ${homeDrive(current.fromHome[home])} `, link);
     }
     if (current.spare) $("spare").hidden = tooYoung(current.spare, age);
+    if ($("exit") && list.length) {
+      const [{ id, main, stays, day2 }] = list;
+      $("exit-region").textContent = $("exit-list").querySelector(`[data-plan=${id}] strong`).textContent;
+      $("exit-name").textContent = main.name;
+      $("exit-rest").textContent = `${stays[0].name}에서 자고, 다음 날 ${day2.name}`;
+    }
     drawExits();
+  }
+
+  /** Show only the lines that name a repeated place: an AI answer is long, and the exit sign should stay in sight. */
+  function showStruck() {
+    const lines = [[]];
+    for (const part of strike($("pasted").value, repeated)) {
+      const [first, ...rest] = part.text.split("\n");
+      lines.at(-1).push({ ...part, text: first });
+      for (const text of rest) lines.push([{ text }]);
+    }
+    const hits = lines.filter((line) => line.some((part) => part.place));
+    const places = new Set(hits.flat().map((part) => part.place).filter(Boolean));
+    let order = 0;
+    $("struck-lines").replaceChildren(...hits.map((line) => {
+      const row = document.createElement("p");
+      row.append(...line.flatMap(({ text, place }) => {
+        if (!place) return [text];
+        const name = Object.assign(document.createElement("s"), { textContent: text });
+        name.style.setProperty("--n", order++);
+        const seen = Object.assign(document.createElement("small"), { textContent: `${repeated.find((r) => r.name === place).answersSeen}편` });
+        return [name, seen];
+      }));
+      return row;
+    }));
+    $("struck-lines").hidden = !places.size;
+    $("verdict").textContent = places.size
+      ? `AI가 4주 내내 추천한 곳이 ${places.size}곳 있습니다.`
+      : `AI가 4주 내내 추천한 수도권 ${repeated.length}곳은 이 계획에 없습니다. 수도권에서 하룻밤 묵는다면 이 계획도 있습니다.`;
+    $("paste").hidden = true;
+    $("struck").hidden = false;
+    $("opening").classList.add("done");
+    $("opening").scrollIntoView();
+    $("verdict").focus({ preventScroll: true });
   }
 
   /** Take over the plan now in the page. */
@@ -177,6 +216,23 @@ function start({ plans, origins }, area) {
     });
   }
 
+  if ($("paste")) {
+    const example = $("pasted").defaultValue;
+    $("pasted").addEventListener("focus", () => $("pasted").value === example && $("pasted").select()); // so a paste replaces the example
+    $("paste").addEventListener("submit", (event) => {
+      event.preventDefault();
+      showStruck();
+    });
+    $("again").addEventListener("click", () => {
+      $("struck").hidden = true;
+      $("paste").hidden = false;
+      $("opening").classList.remove("done");
+      $("pasted").focus();
+      $("pasted").select();
+    });
+    $("strike").disabled = false;
+  }
+
   window.addEventListener("popstate", () => open(planInAddress(), { stay: stayInAddress(), write: null }));
 
   mount(stayInAddress());
@@ -204,10 +260,6 @@ $("theme").addEventListener("change", ({ target }) => {
     localStorage.setItem("theme", target.value);
   } catch {} // private mode: the choice still holds until the page closes
 });
-
-const finish = () => $("opening").classList.add("done");
-$("skip")?.addEventListener("click", finish);
-$("exit")?.addEventListener("animationend", finish);
 
 try {
   const response = await fetch("data/plans.json");

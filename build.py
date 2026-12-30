@@ -96,7 +96,7 @@ def main():
     for j, plan in enumerate(plans, len(origins)):
         plan["fromHome"] = {origin["id"]: from_home[i][j] for i, origin in enumerate(origins)}
 
-    repeated = [{"name": r["name"], "weeksSeen": weeks_recommended(answers, r["aliases"]), "answersSeen": len(mentions(answers, r["aliases"]))}
+    repeated = [r | {"weeksSeen": weeks_recommended(answers, r["aliases"]), "answersSeen": len(mentions(answers, r["aliases"]))}
                 for r in verified["repeated"]]
     output = {
         "credits": ["출처: GenRank.com", "한국관광공사 TourAPI", "이동 거리, 시간과 경로: OSRM, © OpenStreetMap contributors"],

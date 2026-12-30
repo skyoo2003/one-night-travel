@@ -19,3 +19,32 @@ export function choosePlans(plans, age, home) {
 
 /** A long drive is only an estimate, so round it up to five minutes. */
 export const homeDrive = ({ km, minutes }) => `차로 ${Math.round(km)}km, 막히지 않으면 약 ${Math.ceil(minutes / 5) * 5}분`;
+
+/**
+ * Cut a pasted plan into pieces; a piece naming a repeated place also has that `place`.
+ * Spacing and markdown inside a name are ignored. The longest name wins, so 롯데월드 아쿠아리움 is not read as 롯데월드.
+ */
+export function strike(pasted, repeated) {
+  const text = pasted.normalize("NFC");
+  const words = repeated
+    .flatMap(({ name, aliases, not = [] }) => [...aliases.map((word) => ({ word, place: name })), ...not.map((word) => ({ word }))])
+    .sort((a, b) => b.word.length - a.word.length);
+  const letters = [...text.matchAll(/[0-9a-z가-힣]/gi)];
+  const flat = letters.map(([letter]) => letter.toLowerCase()).join("");
+  const parts = [];
+  let done = 0;
+  for (let i = 0; i < letters.length; i++) {
+    const start = letters[i].index;
+    const endOf = (word) => letters[i + word.length - 1].index + 1;
+    const found = words.find(({ word }) => flat.startsWith(word, i) && !/[\n,]/.test(text.slice(start, endOf(word)))); // a name never runs into the next item
+    if (!found) continue;
+    if (found.place) {
+      if (start > done) parts.push({ text: text.slice(done, start) });
+      done = endOf(found.word);
+      parts.push({ text: text.slice(start, done), place: found.place });
+    }
+    i += found.word.length - 1;
+  }
+  if (done < text.length) parts.push({ text: text.slice(done) });
+  return parts;
+}
