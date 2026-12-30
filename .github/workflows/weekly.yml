@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7 # older than v6 cannot read this SHA-256 repository
       - name: Count the newest four weeks
         run: python3 build.py --weekly
         env:
