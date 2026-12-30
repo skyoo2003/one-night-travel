@@ -4,6 +4,27 @@ import { barredBy, choosePlans, funSpots, homeDrive, tooYoung } from "./rules.js
 const $ = (id) => document.getElementById(id);
 const pageOf = (id) => `${id}.html`;
 
+/** Tell the visitor what is slow or broken, with a button to try again when there is something to retry. */
+function status(text, retry) {
+  $("status").replaceChildren(text);
+  if (!retry) return;
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "button", textContent: "다시 시도" });
+  button.addEventListener("click", retry);
+  $("status").append(button);
+}
+
+/** Fetch and read a file. Calls onSlow after 2 seconds and gives up after 15. */
+async function load(url, read, onSlow) {
+  const slow = setTimeout(onSlow, 2000);
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`${url} ${response.status}`);
+    return await response[read]();
+  } finally {
+    clearTimeout(slow);
+  }
+}
+
 function start({ plans, origins }, area) {
   let current;
   let list;
@@ -111,15 +132,15 @@ function start({ plans, origins }, area) {
   async function open(id, { stay, write = "pushState", follow = true } = {}) {
     const turn = ++opening;
     try {
-      const response = await fetch(pageOf(id));
-      if (!response.ok) throw new Error(`${pageOf(id)} ${response.status}`);
-      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      const text = await load(pageOf(id), "text", () => turn === opening && status("계획을 불러오는 중입니다. 조금 늦어지고 있습니다."));
       if (turn !== opening) return; // a newer choice won
+      status("");
+      const page = new DOMParser().parseFromString(text, "text/html");
       $("plan-body").replaceWith(document.adoptNode(page.getElementById("plan-body")));
       document.title = page.title;
     } catch (error) {
       console.error(error);
-      location.href = pageOf(id);
+      if (turn === opening) status("계획을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.", () => open(id, { stay, write, follow }));
       return;
     }
     mount(stay);
@@ -211,13 +232,25 @@ $("theme").addEventListener("change", ({ target }) => {
   } catch {} // private mode: the choice still holds until the page closes
 });
 
-try {
-  const response = await fetch("data/plans.json");
-  if (!response.ok) throw new Error(`plans.json ${response.status}`);
-  // The outlines are only a backdrop, so the maps still work without them.
-  const area = await fetch("data/area.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  start(await response.json(), area);
-} catch (error) {
-  console.error(error);
-  document.documentElement.classList.remove("js"); // the plans stay readable and the links still work
+// The page is rebuilt every Monday. When a rebuild fails the last good one stays up, so say how old it is.
+if ($("fresh") && Date.now() - Date.parse($("fresh").dataset.week) > 10 * 24 * 60 * 60 * 1000) {
+  const [, month, day] = $("fresh").dataset.week.split("-").map(Number);
+  $("fresh").textContent = `새 주 자료를 아직 받지 못했습니다. 지금 보이는 것은 ${month}월 ${day}일에 잰 자료입니다.`;
 }
+
+async function begin() {
+  status(""); // takes the retry button away, so it cannot start the page twice
+  try {
+    const onSlow = () => status("나이와 지역 고르기를 준비하는 중입니다. 계획은 지금 읽을 수 있습니다.");
+    const data = await load("data/plans.json", "json", onSlow);
+    const area = await load("data/area.json", "json", onSlow).catch(() => []); // the outlines are only a backdrop, so the maps still work without them
+    status("");
+    document.documentElement.classList.add("js");
+    start(data, area);
+  } catch (error) {
+    console.error(error);
+    document.documentElement.classList.remove("js"); // the plans stay readable and the links still work
+    status("나이와 지역 고르기를 불러오지 못했습니다. 계획은 그대로 읽을 수 있습니다.", begin);
+  }
+}
+begin();

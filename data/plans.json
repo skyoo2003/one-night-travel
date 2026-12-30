@@ -226,6 +226,26 @@
    "name": "서대문자연사박물관",
    "weeksSeen": 4,
    "answersSeen": 8
+  },
+  {
+   "name": "주렁주렁 영등포점",
+   "weeksSeen": 4,
+   "answersSeen": 20
+  },
+  {
+   "name": "아쿠아플라넷 광교",
+   "weeksSeen": 4,
+   "answersSeen": 7
+  },
+  {
+   "name": "을왕리해수욕장",
+   "weeksSeen": 4,
+   "answersSeen": 19
+  },
+  {
+   "name": "동막해수욕장",
+   "weeksSeen": 4,
+   "answersSeen": 9
   }
  ],
  "plans": [
@@ -2808,5 +2828,21 @@
     }
    }
   }
- ]
+ ],
+ "changes": {
+  "new": [],
+  "gone": [
+   "한국민속촌",
+   "서울로봇인공지능과학관",
+   "경복궁",
+   "창덕궁",
+   "종묘"
+  ]
+ },
+ "unsaid": {
+  "questions": 4,
+  "answers": 96,
+  "age": 10,
+  "closed": 15
+ }
 }

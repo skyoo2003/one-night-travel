@@ -1,5 +1,5 @@
 """Write index.html, one page per plan and sitemap.xml from data/plans.json and template.html. Run alone after a wording change: python3 pages.py"""
-import html, json, pathlib, re, urllib.parse
+import datetime, html, json, pathlib, re, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SITE = "https://skyoo2003.github.io/one-night-travel/"
@@ -248,6 +248,38 @@ def opening(data):
 </header>'''
 
 
+def news(data):
+    """What the answers leave out, beside what we checked, and what changed since last week."""
+    unsaid, changes, week = data["unsaid"], data["changes"], data["weeks"][-1]
+    spots = [spot for p in data["plans"] for spot in (p["main"], p["day2"])]
+    limits = sorted(spot["minMonths"] // 12 for spot in spots if spot["minMonths"])
+    closed = sum(bool(spot["closedWeekdays"]) for spot in spots)
+    squares = '<i class="on"></i>' * unsaid["age"] + "<i></i>" * (unsaid["answers"] - unsaid["age"])
+    next_count = (datetime.date.fromisoformat(week) + datetime.timedelta(days=8)).isoformat()
+
+    def names(places, none):
+        return f'<ul>{"".join(f"<li>{esc(name)}</li>" for name in places)}</ul>' if places else f"<p>{none}</p>"
+    return f'''<section class="news" aria-labelledby="unsaid-title">
+<div class="wrap">
+<div class="unsaid">
+<h2 id="unsaid-title">아이와 갈 곳을 물어도 나이를 적은 답은 <strong>{unsaid["answers"]}편 중 {unsaid["age"]}편</strong></h2>
+<p class="squares" aria-hidden="true">{squares}</p>
+<p>쉬는 날을 적은 답은 {unsaid["closed"]}편입니다. 그래서 계획에 넣은 {len(spots)}곳은 직접 찾아봤습니다. <b>{len(limits)}곳은 만 {limits[0]}~{limits[-1]}세부터</b>이고, <b>{closed}곳은 매주 하루 쉽니다.</b> 찾지 못한 것은 못 찾았다고 적었습니다.</p>
+<p class="basis">'가족'이나 '아이'가 든 질문 {unsaid["questions"]}개의 답변입니다. 무료 나이나 추천 나이만 적은 답도 모두 셌습니다. {credit(data)}</p>
+</div>
+<div class="changes">
+<h2>이번 주 달라진 곳</h2>
+<h3>새로 4주 내내 나온 곳</h3>
+{names(changes["new"], "없습니다.")}
+<h3>이번 주에 빠진 곳</h3>
+{names(changes["gone"], "없습니다.")}
+<p class="basis">{date(week)} 측정을 지난주와 견줬습니다. 가족, 아이, 놀이시설 질문의 답변만 셌습니다. 빠진 곳은 지난주까지 4주 내내 나오다가 이번 주 답변에 없는 곳입니다.</p>
+<p id="fresh" data-week="{week}">매주 월요일에 새 답변으로 다시 셉니다. 다음은 {date(next_count, year=False)}입니다.</p>
+</div>
+</div>
+</section>'''
+
+
 def repeated(data):
     """Every place taken off the plans."""
     low, high, kept_low, kept_high = counts(data)
@@ -294,7 +326,7 @@ def render(data, plan=None):
     values = {
         "image": f"og/{plan['id']}.png" if plan else "og.png", "imageRegion": esc(region(shown["main"]["address"])),
         "title": esc(title), "description": esc(description), "url": url, "linked": json.dumps(linked, ensure_ascii=False).replace("<", "\\u003c"),
-        "header": BRAND if plan else opening(data), "body": plan_body(shown, data), "exits": exits(data, shown), "repeated": "" if plan else repeated(data),
+        "header": BRAND if plan else opening(data) + "\n\n" + news(data), "body": plan_body(shown, data), "exits": exits(data, shown), "repeated": "" if plan else repeated(data),
         "origins": "".join(f'<option value="{o["id"]}">{esc(o["name"])}</option>' for o in data["origins"]),
         "weeks": f"기준 주간은 {', '.join(date(w) for w in data['weeks'])}입니다. 여행지 질문 {data['questions']}개에 AI가 답한 {data['answers']:,}편을 셌습니다.",
     }
@@ -315,7 +347,7 @@ def write(data):
             old.unlink()  # the page of a plan that is gone
     for name, plan in names.items():
         (ROOT / name).write_text(render(data, plan), encoding="utf-8")
-    checked = max(p["main"]["checkedAt"] for p in data["plans"])
+    checked = max(data["weeks"][-1], *(p["main"]["checkedAt"] for p in data["plans"]))
     urls = "".join(f"<url><loc>{SITE}{'' if name == 'index.html' else name}</loc><lastmod>{checked}</lastmod></url>\n" for name in names)
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
 

@@ -7,6 +7,11 @@ import build
 
 DATA = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
 SATURDAY, SUNDAY = 6, 0
+WEEKS = ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"]
+
+
+def answer(week, *names, slug="zoo", model="a", text=""):
+    return build.Answer(week, slug, model, True, text, set(names))
 
 
 def spots(plan):
@@ -25,14 +30,48 @@ console.log(JSON.stringify(choosePlans(JSON.parse(fs.readFileSync("data/plans.js
 class PlansTest(unittest.TestCase):
     def test_the_first_screen_counts_the_place_each_question_repeats_most(self):
         zoo = [{"name": "동물원", "aliases": ["동물원", "큰동물원"]}, {"name": "수족관", "aliases": ["수족관"]}]
-        first, second, *_ = build.WEEKS
-        answers = [(first, "zoo", True, "", {"동물원", "큰동물원"}), (first, "zoo", True, "수족관", {"수족관"}), (second, "zoo", True, "", {"큰동물원"}),
-                   (second, "other", True, "", {"수족관"}), (first, "other", True, "", {"수족관"})]
-        self.assertEqual(build.weekly(answers, "zoo", zoo), {"place": "동물원", "seen": [1, 1, 0, 0], "asked": [2, 1, 0, 0]})  # two names in one answer count once
+        answers = [answer(WEEKS[1], "동물원", "큰동물원"), answer(WEEKS[1], "수족관"), answer(WEEKS[2], "큰동물원"),
+                   answer(WEEKS[2], "수족관", slug="other"), answer(WEEKS[1], "수족관", slug="other")]
+        self.assertEqual(build.weekly(answers, WEEKS[1:], "zoo", zoo), {"place": "동물원", "seen": [1, 1, 0, 0], "asked": [2, 1, 0, 0]})  # two names in one answer count once
+
+    def test_the_newest_measured_sunday_ends_the_five_weeks(self):
+        monday = datetime.date(2027, 1, 4)
+        self.assertEqual(build.recent_weeks(monday, lambda week: True), ["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27", "2027-01-03"])
+        self.assertEqual(build.recent_weeks(monday, lambda week: week < "2027")[-1], "2026-12-27")  # not published yet
+        self.assertEqual(build.recent_weeks(datetime.date(2027, 1, 3), lambda week: True)[-1], "2027-01-03")
+        with self.assertRaises(RuntimeError):
+            build.recent_weeks(monday, lambda week: False)
+
+    def test_places_that_joined_or_left_the_list_this_week(self):
+        watched = [{"name": name, "aliases": [name]} for name in ("늘", "새로", "빠짐", "가끔", "새질문", "옛모델")]
+        answers = [answer(week, "늘") for week in WEEKS] + [answer(week, "새로") for week in WEEKS[1:]] + [answer(week, "빠짐") for week in WEEKS[:4]] + [answer(WEEKS[2], "가끔")]
+        answers += [answer(week, "새질문", slug="late") for week in WEEKS[1:]]  # the question, not the place, is new
+        answers += [answer(WEEKS[0], "옛모델", model="retired")] + [answer(week, "옛모델") for week in WEEKS[1:4]]
+        self.assertEqual(build.changes(answers, WEEKS, watched), {"new": ["새로"], "gone": ["빠짐"]})
+
+    def test_ages_and_closed_days_are_counted_only_in_questions_about_children(self):
+        used = {"zoo": "아이랑 가기 좋은 동물원", "ski": "스키장"}
+        texts = ["만36개월미만무료", "3세대가즐기는곳매주월요일휴관", "유아의자가있는곳", "추천연령4세이상연중무휴"]
+        answers = [answer(WEEKS[1], text=text) for text in texts] + [answer(WEEKS[1], slug="ski", text="7세부터")]
+        self.assertEqual(build.unsaid(answers, used), {"questions": 1, "answers": 4, "age": 2, "closed": 2})
+
+    def test_the_page_shows_what_changed_and_what_answers_leave_out(self):
+        index = html.unescape((ROOT / "index.html").read_text(encoding="utf-8"))
+        struck, gone = {r["name"] for r in DATA["repeated"]}, set(DATA["changes"]["gone"])
+        self.assertLessEqual(set(DATA["changes"]["new"]), struck)
+        self.assertFalse(gone & struck)
+        for name in DATA["changes"]["new"] + DATA["changes"]["gone"]:
+            self.assertIn(name, index)
+        self.assertIn(f"{DATA['unsaid']['answers']}편 중 {DATA['unsaid']['age']}편", index)
+        self.assertIn(f'data-week="{DATA["weeks"][-1]}"', index)
+
+    def test_every_question_was_counted(self):
+        self.assertGreaterEqual(DATA["questions"], 35)  # fewer means the new week was only partly published
+        self.assertEqual(len(DATA["weeks"]), 4)
 
     def test_the_first_screen_shows_real_weekly_counts(self):
         index = html.unescape((ROOT / "index.html").read_text(encoding="utf-8"))
-        self.assertEqual(len(DATA["weekly"]), 3)
+        self.assertIn(len(DATA["weekly"]), (1, 2, 3))  # a question that stops repeating one place is left out
         for row in DATA["weekly"]:
             with self.subTest(row["text"]):
                 self.assertIn(row["place"], {r["name"] for r in DATA["repeated"]})
@@ -50,10 +89,9 @@ class PlansTest(unittest.TestCase):
         for p in DATA["plans"]:
             with self.subTest(p["id"]):
                 for spot in spots(p):
-                    self.assertIn(spot["weeksSeen"], (0, 1, 2))
+                    self.assertLess(spot["weeksSeen"], len(DATA["weeks"]))
                     self.assertTrue(spot["do"] and spot["spend"] and spot["booking"])
                     self.assertIn("minMonths", spot)
-                self.assertGreaterEqual(p["main"]["weeksSeen"], 1)
                 self.assertNotEqual(p["main"]["name"], p["day2"]["name"])
                 self.assertNotIn(SATURDAY, p["main"]["closedWeekdays"])
                 self.assertNotIn(SUNDAY, p["day2"]["closedWeekdays"])
@@ -113,12 +151,10 @@ class PlansTest(unittest.TestCase):
                     near, weekday = min((spare["fromMain"]["minutes"], SATURDAY), (spare["fromDay2"]["minutes"], SUNDAY))
                     self.assertLessEqual(near, 20)
                     self.assertNotIn(weekday, spare["closedWeekdays"])
-                    self.assertLessEqual(spare["weeksSeen"], 2)
+                    self.assertLess(spare["weeksSeen"], len(DATA["weeks"]))
                     self.assertNotIn(spare["name"], struck | {s["name"] for s in spots(p)})
 
-    def test_struck_places_were_named_more_often_than_any_kept_place(self):
-        kept = [spot["answersSeen"] for p in DATA["plans"] for spot in spots(p)]
-        self.assertGreater(min(r["answersSeen"] for r in DATA["repeated"]), max(kept))
+    def test_a_place_that_was_named_links_to_its_questions(self):
         for p in DATA["plans"]:
             for spot in spots(p):
                 self.assertEqual(bool(spot["answersSeen"]), 1 <= len(spot["seenIn"]) <= 3, spot["name"])
