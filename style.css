@@ -130,7 +130,8 @@ section.choose .wrap, .exit .choose { display: grid; grid-template-columns: 1fr 
 .choose .notice { font-size: 1.05rem; font-weight: 700; color: var(--text); }
 /* On the yellow sign the page colors would vanish in the dark theme. */
 .exit .choose { --page: var(--white); --text: var(--night); --rule: var(--night); --muted: var(--night); --focus: var(--night); margin-bottom: 10px; line-height: 1.4; }
-.exit .choose p:not(.notice) { display: none; }
+.exit .choose .how { display: none; }
+.exit .choose p { font-size: .9rem; }
 .notice:empty { display: none; }
 .notice button { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 

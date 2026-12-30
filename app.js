@@ -87,8 +87,8 @@ function start({ plans, origins }, area) {
       $("from-home").replaceChildren(`${origin.name}에서 ${homeDrive(current.fromHome[home])} `, link);
     }
     if (current.spare) $("spare").hidden = tooYoung(current.spare, age);
-    if ($("exit-region") && list.length) {
-      const [{ id, main, stays, day2 }] = list;
+    if ($("exit-region")) { // the first screen's sign names the plan its button leads to
+      const { id, main, stays, day2 } = current;
       $("exit-region").textContent = $("exit-list").querySelector(`[data-plan=${id}] strong`).textContent;
       $("exit-name").textContent = main.name;
       $("exit-rest").textContent = `${stays[0].name}에서 자고, 다음 날 ${day2.name}`;

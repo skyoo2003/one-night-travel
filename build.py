@@ -53,10 +53,10 @@ def weeks_recommended(answers, aliases):
 
 def weekly(answers, slug, repeated):
     """The repeated place this question's answers name most, with how many answers named it and how many there were, week by week."""
-    asked = [[names for w, s, _, _, names in answers if (w, s) == (week, slug)] for week in WEEKS]
-    seen = {r["name"]: [sum(bool(names & set(r["aliases"])) for names in week) for week in asked] for r in repeated}
+    by_week = [[names for w, s, _, _, names in answers if (w, s) == (week, slug)] for week in WEEKS]
+    seen = {r["name"]: [sum(bool(names & set(r["aliases"])) for names in week) for week in by_week] for r in repeated}
     place = max(seen, key=lambda name: sum(seen[name]))
-    return {"place": place, "seen": seen[place], "asked": [len(week) for week in asked]}
+    return {"place": place, "seen": seen[place], "asked": [len(week) for week in by_week]}
 
 
 def main():

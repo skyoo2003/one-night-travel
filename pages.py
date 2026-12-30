@@ -201,8 +201,8 @@ def counts(data):
     return min(struck), max(struck), min(kept), max(kept)
 
 
-def source(data):
-    return f'<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>'
+def credit(data):
+    return f'<a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주'
 
 
 def weekly_row(row, weeks):
@@ -216,7 +216,7 @@ def opening(data):
     first = data["plans"][0]
     dates = "".join(f"<span>{int(week[5:7])}/{int(week[8:])}</span>" for week in data["weeks"])
     rows = "".join(weekly_row(row, data["weeks"]) for row in data["weekly"])
-    return f'''<header class="opening" id="opening">
+    return f'''<header class="opening">
 {{{{theme}}}}
 <svg class="road" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
 <path d="M330 420 570 0h40l170 420z" fill="#26292d"/>
@@ -231,7 +231,7 @@ def opening(data):
 <div class="sign straight">
 <div class="weekly-head"><h2>이렇게 물으면 매주 같은 곳</h2><p class="weekly-dates" aria-hidden="true">{dates}</p></div>
 <ul class="weekly">{rows}</ul>
-<p class="source">AI 6곳에 매주 물어 이름이 나온 답변을 셌습니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
+<p class="source">같은 곳이 자주 나온 질문 {len(data["weekly"])}개입니다. AI 6곳이 그곳을 장소로 꼽은 답변을 셌습니다. {credit(data)}</p>
 </div>
 <div class="exit">
 <p class="exit-tab">대신 나가는 곳</p>
@@ -258,7 +258,7 @@ def repeated(data):
 <h2 id="everywhere-title">AI가 4주 내내 추천한 {len(data["repeated"])}곳</h2>
 <ul class="repeated">{names}</ul>
 <p class="fact">뺀 곳은 {low}~{high}편, 남긴 곳은 {kept_low}~{kept_high}편</p>
-{source(data)}
+<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. {credit(data)}</p>
 </div>
 </div>
 </section>'''

@@ -48,7 +48,7 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
 <!-- /theme -->
 {{header}}
 
-<section class="choose needs-js" id="choose" aria-label="우리 가족에 맞추기">
+<section class="choose needs-js" aria-label="우리 가족에 맞추기">
   <div class="wrap">
     <label>막내 나이
       <select id="age">
@@ -68,7 +68,8 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
         {{origins}}
       </select>
     </label>
-    <p>막내가 이용할 수 없는 곳이 든 계획은 뺍니다. 막내가 즐길 만한 곳이 많고 집에서 가까운 계획을 먼저 보여 줍니다. 고른 값은 이 브라우저에만 저장합니다.</p>
+    <p class="how">막내가 이용할 수 없는 곳이 든 계획은 뺍니다. 막내가 즐길 만한 곳이 많고 집에서 가까운 계획을 먼저 보여 줍니다.</p>
+    <p>고른 값은 이 브라우저에만 저장합니다.</p>
     <p class="notice" id="notice" role="status"></p>
   </div>
 </section>
