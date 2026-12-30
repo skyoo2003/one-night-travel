@@ -72,7 +72,6 @@ class PlansTest(unittest.TestCase):
         self.assertEqual(usable_plans(3, "jamsil")[0], "baekje")  # one dull stop does not justify 40 more minutes of driving
 
     def test_a_room_and_its_price_agree(self):
-        year, month, day = DATA["rateNight"].split("-")
         for p in DATA["plans"]:
             self.assertFalse(all(s["vacant"] is False for s in p["stays"]), f"{p['id']} has nowhere to sleep")
             for s in p["stays"]:
@@ -81,7 +80,7 @@ class PlansTest(unittest.TestCase):
                     if s["price"]:
                         self.assertIn(f"{s['price']:,}원", s["rate"])
                     if "wingsbooking.com" in s["link"] or "booking.com/hotel" in s["link"]:
-                        self.assertIn(f"={year}-{month}-{day}", s["link"])  # otherwise it opens on today for one adult
+                        self.assertIn(f"={DATA['rateNight']}", s["link"])  # otherwise it opens on today for one adult
 
     def test_spare_places_are_close_indoor_and_open(self):
         struck = {r["name"] for r in DATA["repeated"]}

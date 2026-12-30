@@ -75,14 +75,17 @@ def glance(plan, data):
     night = f"{date(data['rateNight'], year=False)}(토) 4명"
     prices = [s["price"] for s in stays if s["vacant"]]
     limits = [spot["minMonths"] for spot in (main, day2)]
-    months = max(filter(None, limits), default=0)
-    entry = [f"만 {months // 12}세부터" if months else "" if None in limits else "제한 없음", "안내를 찾지 못한 곳 있음" if None in limits else ""]
+    entry = []
+    if any(limits):
+        entry.append(f"만 {max(filter(None, limits)) // 12}세부터")
+    if None in limits:
+        entry.append("안내를 찾지 못한 곳 있음")
     ahead = [esc(spot["name"]) for spot in (main, day2) if spot["bookAhead"]]
     away = dict.fromkeys(region(s["address"]) for s in stays if region(s["address"]) != region(main["address"]))
     rows = facts([
         ("숙박", f"{night} {min(prices):,}원부터" if prices else f"{night} 요금 확인 못 함"),
         ("숙소 위치", ", ".join(away)),
-        ("이용 나이", ". ".join(filter(None, entry))),
+        ("이용 나이", ". ".join(entry) or "제한 없음"),
         ("즐길 나이", f"첫날 {fun_text(main)}, 둘째 날 {fun_text(day2)}"),
         ("미리 예약", ", ".join(ahead) or "필요하다는 안내 없음"),
     ])
