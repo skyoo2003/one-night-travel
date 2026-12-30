@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
+{{robots}}
 <link rel="canonical" href="{{url}}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -48,11 +49,10 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
 <!-- /theme -->
 {{header}}
 
-<section class="choose needs-js" aria-label="우리 가족에 맞추기">
-  <div class="wrap">
-    <label>막내 나이
+<section class="choose needs-js" aria-label="우리 집에서 가는 시간과 막내 나이">
+    <label>막내가 몇 살인가요?
       <select id="age">
-        <option value="">고르지 않음</option>
+        <option value="">선택 안 함</option>
         <option value="0">만 0세</option>
         <option value="1">만 1세</option>
         <option value="2">만 2세</option>
@@ -62,49 +62,30 @@ try { const saved = localStorage.getItem("theme"); if (saved === "light" || save
         <option value="6">만 6세 이상</option>
       </select>
     </label>
-    <label>출발 지역
+    <label>어디서 출발하세요?
       <select id="home">
-        <option value="">고르지 않음</option>
+        <option value="">선택 안 함</option>
         {{origins}}
       </select>
     </label>
-    <p class="how">막내가 이용할 수 없는 곳이 든 계획은 뺍니다. 막내가 즐길 만한 곳이 많고 집에서 가까운 계획을 먼저 보여 줍니다.</p>
-    <p>고른 값은 이 브라우저에만 저장합니다.</p>
+    <p class="from-home" id="from-home" role="status" hidden></p>
     <p class="notice" id="notice" role="status"></p>
-  </div>
 </section>
 
 <main class="plan" id="plan">
 {{body}}
 </main>
 
-<section class="exits" id="exits" aria-labelledby="exits-title">
-  <div class="wrap">
-    <h2 id="exits-title">지역 보고 고르기</h2>
-    <div class="exits-body">
-      <div class="map picker-map needs-js" id="picker-map"></div>
-      <ul class="exit-list" id="exit-list">{{exits}}</ul>
-    </div>
-  </div>
-</section>
-
-{{repeated}}
 <p class="status" id="status" role="status"></p>
 <footer>
   <div class="wrap">
     <h2>자료와 기준</h2>
-    <p>{{weeks}}</p>
-    <p>편수는 장소 이름이나 다른 표기가 한 번이라도 나온 답변의 수입니다. 뺀 곳과 남긴 곳을 같은 방법으로 셌습니다. 장소의 품질이나 인기 순위가 아닙니다.</p>
-    <p>"즐길 나이"는 할 일을 보고 직접 판단한 값입니다. 공식 안내가 아닙니다. 태어난 해가 적힌 안내는 그 해로 이용 나이를 정했습니다. 더 어린 아이의 요금이나 무료 기준이 안내에 있으면 나이 제한이 없는 곳으로 보았습니다. 안내를 찾지 못한 곳은 빼지 않고 "나이 조건 확인 못 함"이라고 적었습니다. "추정"이라고 적은 머무는 시간은 공식 안내가 아닙니다.</p>
-    <p>숙소는 4명이 한 방을 쓸 수 있는지 확인한 곳만 넣었습니다. 요금은 적힌 날에 한 번 본 값이라 바뀔 수 있습니다. 운영시간과 쉬는 날도 바뀔 수 있습니다.</p>
-    <p>이동 시간은 막히지 않을 때의 추정이고 토요일에는 더 걸립니다. 떠나기 전에 카카오맵 길찾기로 확인해 주세요.</p>
-    <ul class="credits">
-      <li><a href="https://www.genrank.com/">출처: GenRank.com</a></li>
-      <li>장소와 숙소 정보: <a href="https://api.visitkorea.or.kr/">한국관광공사 TourAPI</a></li>
-      <li>장소와 숙소 사진: <a href="https://api.visitkorea.or.kr/">한국관광공사</a>, <a href="https://www.kogl.or.kr/info/license.do">공공누리</a> 제1유형과 제3유형. 원본 그대로 실었으며 계절, 전시, 객실은 지금과 다를 수 있습니다.</li>
-      <li>지도 경계: 본 데이터는 통계청 통계지리정보서비스(<a href="https://sgis.kostat.go.kr">SGIS</a>)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>으로 배포됩니다. 시군구로 합치고 단순하게 줄였습니다.</li>
-      <li>이동 거리, 시간과 경로: <a href="https://project-osrm.org/">OSRM</a>, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></li>
+    <ul class="notes">
+      <li><b>AI 답변</b>{{counted}}를 셌어요. 이름이 한 번이라도 나온 답변의 수이고, 인기 순위는 아니에요.</li>
+      <li><b>직접 어림한 값</b>'즐길 나이'와 '추정'이라고 적은 시간은 공식 안내가 아니에요. 이동 시간도 길이 막히지 않을 때 기준이에요.</li>
+      <li><b>떠나기 전에</b>요금, 문 여는 시간, 쉬는 날, 빈방은 바뀔 수 있으니 한 번 더 확인해 주세요. 사진 속 계절이나 객실도 지금과 다를 수 있어요.</li>
     </ul>
+    <p class="credits"><a href="https://www.genrank.com/">출처: GenRank.com</a> · 장소 정보와 사진 <a href="https://api.visitkorea.or.kr/">한국관광공사 TourAPI</a>(<a href="https://www.kogl.or.kr/info/license.do">공공누리</a> 제1·3유형, 원본 그대로) · 길 <a href="https://project-osrm.org/">OSRM</a>, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · 지도 경계 통계청 <a href="https://sgis.kostat.go.kr">SGIS</a>(공공누리 제1유형)를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공한 자료를 단순하게 줄임(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p>
   </div>
 </footer>
 </body>
