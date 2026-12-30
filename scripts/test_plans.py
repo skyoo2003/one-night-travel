@@ -50,7 +50,7 @@ class PlansTest(unittest.TestCase):
     def test_youngest_age_takes_plans_off(self):
         everything = {p["id"] for p in DATA["plans"]}
         self.assertEqual(set(usable_plans("")), everything)
-        limits = {"jobworld": 48, "osanbird": 60}  # 잡월드 48개월부터, 안전체험관 5세부터
+        limits = {"jobworld": 48, "osanbird": 48}  # 잡월드 48개월부터, 안전체험관 2022년생까지라 1월 16일에 만 4세
         for age in range(7):
             usable = set(usable_plans(age))
             for plan, months in limits.items():
@@ -64,6 +64,24 @@ class PlansTest(unittest.TestCase):
             minutes = {p["id"]: p["fromHome"][home]["minutes"] for p in DATA["plans"]}
             order = [minutes[plan] for plan in usable_plans("", home)]
             self.assertEqual(order, sorted(minutes.values()))
+
+    def test_the_youngest_can_enjoy_the_first_plan(self):
+        self.assertEqual(usable_plans(2, "suwon")[0], "zoozoo")  # not the art museum 12 minutes away, where nothing may be touched
+        self.assertEqual(usable_plans(4, "bundang")[0], "jobworld")
+        self.assertEqual(usable_plans(4, "suwon")[0], "osanbird")
+        self.assertEqual(usable_plans(3, "jamsil")[0], "baekje")  # one dull stop does not justify 40 more minutes of driving
+
+    def test_a_room_and_its_price_agree(self):
+        year, month, day = DATA["rateNight"].split("-")
+        for p in DATA["plans"]:
+            self.assertFalse(all(s["vacant"] is False for s in p["stays"]), f"{p['id']} has nowhere to sleep")
+            for s in p["stays"]:
+                with self.subTest(p["id"], stay=s["id"]):
+                    self.assertEqual(s["vacant"] is True, bool(s["price"]))
+                    if s["price"]:
+                        self.assertIn(f"{s['price']:,}원", s["rate"])
+                    if "wingsbooking.com" in s["link"] or "booking.com/hotel" in s["link"]:
+                        self.assertIn(f"={year}-{month}-{day}", s["link"])  # otherwise it opens on today for one adult
 
     def test_spare_places_are_close_indoor_and_open(self):
         struck = {r["name"] for r in DATA["repeated"]}
@@ -101,6 +119,9 @@ class PlansTest(unittest.TestCase):
             for spot in spots(plan):
                 self.assertIn(spot["do"], body, name)
             self.assertIn("출처: GenRank.com", body, name)
+            image = re.search('og:image" content="https://skyoo2003.github.io/one-night-travel/(.*?)"', text)[1]
+            self.assertEqual(image, "og.png" if name == "index.html" else f"og/{plan['id']}.png")
+            self.assertTrue((ROOT / image).is_file(), image)
         self.assertEqual(len(titles), len(pages))
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         for name in set(pages) - {"index.html"}:

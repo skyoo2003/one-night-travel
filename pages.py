@@ -18,7 +18,7 @@ def date(iso, year=True):
 
 def region(address):
     province, city = address.split()[:2]
-    short = re.sub("[시군구]$", "", city)
+    short = re.sub("(?<=..)[시군구]$", "", city)  # 중구 keeps its 구
     return short if province == "경기도" else f"{province[:2]} {short}"
 
 
@@ -65,6 +65,30 @@ def age_text(place):
     return ". ".join(filter(None, [unknown, esc(place["age"])]))
 
 
+def fun_text(place):
+    return f"만 {place['funFrom']}세쯤부터" if place["funFrom"] else "아기부터"
+
+
+def glance(plan, data):
+    """The questions a family asks first, answered before any scrolling."""
+    main, day2, stays = plan["main"], plan["day2"], plan["stays"]
+    night = f"{date(data['rateNight'], year=False)}(토) 4명"
+    prices = [s["price"] for s in stays if s["vacant"]]
+    limits = [spot["minMonths"] for spot in (main, day2)]
+    months = max(filter(None, limits), default=0)
+    entry = [f"만 {months // 12}세부터" if months else "" if None in limits else "제한 없음", "안내를 찾지 못한 곳 있음" if None in limits else ""]
+    ahead = [esc(spot["name"]) for spot in (main, day2) if spot["bookAhead"]]
+    away = dict.fromkeys(region(s["address"]) for s in stays if region(s["address"]) != region(main["address"]))
+    rows = facts([
+        ("숙박", f"{night} {min(prices):,}원부터" if prices else f"{night} 요금 확인 못 함"),
+        ("숙소 위치", ", ".join(away)),
+        ("입장 나이", ". ".join(filter(None, entry))),
+        ("즐길 나이", f"첫날 {fun_text(main)}, 둘째 날 {fun_text(day2)}"),
+        ("미리 예약", ", ".join(ahead) or "필요하다는 안내 없음"),
+    ])
+    return f'<div class="glance">{rows}</div>'
+
+
 def seen(place, data):
     if not place["answersSeen"]:
         return f"여행지 질문 {data['questions']}개의 답변에 나오지 않은 곳"
@@ -86,7 +110,7 @@ def place_card(label, place, data):
 {photo(place)}
 <p class="do">{esc(place["do"])}</p>
 {facts([
-    ("머무는 시간", esc(place["spend"])), ("이용 나이", age_text(place)), ("쉬는 날", esc(place["closed"])), ("예약", booking(place)),
+    ("머무는 시간", esc(place["spend"])), ("이용 나이", age_text(place)), ("즐길 나이", f"{fun_text(place)}(직접 판단)"), ("쉬는 날", esc(place["closed"])), ("예약", booking(place)),
     ("주의할 점", with_phone_links(place["tip"])), ("AI 답변", seen(place, data)), ("확인한 날", date(place["checkedAt"])),
 ])}
 <p class="links">{out(place["sources"][0], "운영 안내 보기")}{out(f"https://map.kakao.com/link/map/{map_point(place)}", "지도에서 보기")}{out("https://map.kakao.com/link/search/" + quote(neighbourhood(place["address"]) + " 식당"), "근처 식당 찾기")}</p>
@@ -135,9 +159,10 @@ def plan_body(plan, data):
 <div class="plan-top">
 <div class="plan-head">
 <p class="exit-tab">출구 {n + 1}</p>
-<h2 id="plan-title" tabindex="-1"><span class="from"><strong>{esc(region(main["address"]))}</strong>에서</span> 하룻밤</h2>
+<h2 id="plan-title" tabindex="-1"><span class="from"><strong>{esc(region(main["address"]))}</strong> 쪽으로</span> 하룻밤</h2>
 <p class="basis">토요일에 떠나 일요일에 돌아오는 1박입니다. 차로 다니는 4인 가족에 맞췄습니다.</p>
 <p class="from-home" id="from-home" hidden></p>
+{glance(plan, data)}
 <button class="button line needs-js" id="share" type="button">이 계획 보내기</button>
 </div>
 <figure class="map-figure needs-js">
@@ -240,6 +265,7 @@ def render(data, plan=None):
     if not plan:
         linked |= {"applicationCategory": "TravelApplication", "operatingSystem": "Web"}
     values = {
+        "image": f"og/{plan['id']}.png" if plan else "og.png", "imageRegion": esc(region(shown["main"]["address"])),
         "title": esc(title), "description": esc(description), "url": url, "linked": json.dumps(linked, ensure_ascii=False).replace("<", "\\u003c"),
         "header": BRAND if plan else opening(data), "body": plan_body(shown, data), "exits": exits(data, shown),
         "origins": "".join(f'<option value="{o["id"]}">{esc(o["name"])}</option>' for o in data["origins"]),

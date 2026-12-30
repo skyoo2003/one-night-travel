@@ -1,5 +1,5 @@
 import { drawPicker, drawPlanMap } from "./map.js";
-import { barredBy, choosePlans, homeDrive, tooYoung } from "./rules.js";
+import { barredBy, choosePlans, funSpots, homeDrive, tooYoung } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
 const pageOf = (id) => `${id}.html`;
@@ -25,6 +25,20 @@ function start({ plans, origins }, area) {
       $("age").focus();
     });
     say(`${$("age").selectedOptions[0].text}에게 맞지 않는 곳(${place.name})이 ${then} `, clear);
+  }
+
+  /** Say why this plan comes first for the chosen age and home. */
+  function sayWhy(plan) {
+    const [age, home] = [$("age").value, $("home").value];
+    const child = `${$("age").selectedOptions[0].text} 아이`;
+    const fun = funSpots(plan, age);
+    const reasons = [
+      fun.length === 2 && `두 곳 모두 ${child}가 즐길 만합니다.`,
+      fun.length === 1 && `${child}가 즐길 만한 곳은 ${fun[0].name}입니다.`,
+      age && !fun.length && `${child}가 즐길 만한 곳은 따로 없지만 가깝습니다.`,
+      home && `${origins.find((o) => o.id === home).name}에서 ${homeDrive(plan.fromHome[home])}입니다.`,
+    ].filter(Boolean);
+    say(`이 조건에 가장 맞는 계획은 ${plan.main.name}입니다. ${reasons.join(" ")}`);
   }
 
   const drawMap = () => drawPlanMap($("plan-map"), area, current, chosenStay());
@@ -88,7 +102,7 @@ function start({ plans, origins }, area) {
   }
 
   /** Swap in another plan's page. Every plan is already written as HTML, so nothing is rendered here. */
-  async function open(id, { stay, write = "pushState" } = {}) {
+  async function open(id, { stay, write = "pushState", follow = true } = {}) {
     const turn = ++opening;
     try {
       const response = await fetch(pageOf(id));
@@ -104,14 +118,13 @@ function start({ plans, origins }, area) {
     }
     mount(stay);
     if (write) history[write](null, "", planUrl());
+    if (!follow) return;
     $("plan").scrollIntoView();
     $("plan-title").focus({ preventScroll: true });
   }
 
-  function planInAddress() {
-    const named = location.pathname.match(/(\w+)\.html$/)?.[1];
-    return (planCalled(named) ?? planCalled(location.hash.slice(1)) ?? plans[0]).id; // old links look like #osanbird
-  }
+  const planNamed = () => planCalled(location.pathname.match(/(\w+)\.html$/)?.[1]) ?? planCalled(location.hash.slice(1)); // old links look like #osanbird
+  const planInAddress = () => (planNamed() ?? plans[0]).id;
   const stayInAddress = () => new URLSearchParams(location.search).get("stay");
 
   document.addEventListener("click", (event) => {
@@ -141,6 +154,15 @@ function start({ plans, origins }, area) {
     }
   });
 
+  /** Bring up the best plan for the choices. The page stays where it is, so the other choice is still at hand. */
+  function showBest() {
+    const [best] = list;
+    if (!best) return sayTooYoung(barredBy(current, $("age").value), "있고, 남는 계획이 없습니다.");
+    if (!$("age").value && !$("home").value) return say("");
+    sayWhy(best);
+    if (best !== current) open(best.id, { write: "replaceState", follow: false });
+  }
+
   for (const id of ["age", "home"]) {
     try {
       const saved = localStorage.getItem(id);
@@ -150,12 +172,8 @@ function start({ plans, origins }, area) {
       try {
         localStorage.setItem(id, $(id).value);
       } catch {}
-      say("");
       refresh();
-      const barred = barredBy(current, $("age").value);
-      if (!barred) return;
-      if (list.length) open(list[0].id, { write: "replaceState" });
-      sayTooYoung(barred, list.length ? "있어 다른 계획을 보여 드립니다." : "있고, 남는 계획이 없습니다.");
+      showBest();
     });
   }
 
@@ -165,6 +183,7 @@ function start({ plans, origins }, area) {
   new ResizeObserver(drawExits).observe($("picker-map"));
   const barred = barredBy(current, $("age").value);
   if (planInAddress() !== current.id) open(planInAddress(), { write: "replaceState" });
+  else if (!planNamed()) showBest(); // a returning visitor: the saved choices pick the plan
   else if (barred) sayTooYoung(barred, "있습니다.");
 }
 
