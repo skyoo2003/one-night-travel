@@ -19,7 +19,8 @@
    "sources": [
     "http://www.pinovinci.com/",
     "https://www.smimnews.com/news/travel-info/travel-spots/2026/12/22/20261222500248"
-   ]
+   ],
+   "photoAlt": "성 모양 건물 앞에 서 있는 커다란 피노키오 인형"
   },
   "begonia": {
    "contentId": "3512952",
@@ -34,7 +35,8 @@
    "sources": [
     "https://begoniabirdpark.com/",
     "https://www.ardentnews.co.kr/news/articleView.html?idxno=22378"
-   ]
+   ],
+   "photoAlt": "원형 꽃밭 뒤로 유리 온실이 보이는 정원 전경"
   },
   "sinbi": {
    "contentId": "4181928",
@@ -64,7 +66,8 @@
    "tip": "야외 마을이라 눈이나 한파에는 시간이 바뀔 수 있습니다.",
    "sources": [
     "https://www.gptour.go.kr/tour/tour_view.jsp?menu=tour&submenu=&paramidx=TL0000119"
-   ]
+   ],
+   "photoAlt": "시계탑과 유럽풍 집이 모인 산자락 마을"
   },
   "sumi": {
    "contentId": "1807162",
@@ -80,7 +83,8 @@
    "sources": [
     "https://soomyland.com",
     "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=1762432"
-   ]
+   ],
+   "photoAlt": "냇가 옆 들판에 돔 시설과 나무가 있는 여름 마을 전경"
   },
   "fish": {
    "contentId": "128226",
@@ -97,7 +101,8 @@
    "sources": [
     "https://fish.gg.go.kr/works/4041",
     "https://www.famtimes.co.kr/news/articleView.html?idxno=706758"
-   ]
+   ],
+   "photoAlt": "연못과 단풍나무 뒤로 보이는 유리 건물"
   },
   "sheep": {
    "contentId": "2755456",
@@ -115,7 +120,8 @@
     "https://www.priviatravel.com/activity/product/detail/PRD3008701981",
     "https://www.waug.com/ko/activities/109404",
     "https://leisure-web.yanolja.com/leisure/10026506"
-   ]
+   ],
+   "photoAlt": "빨간 풍차가 있는 풀밭에서 풀을 뜯는 양"
   },
   "agri": {
    "contentId": "2554274",
@@ -131,7 +137,8 @@
    "tip": "무료입니다. 겨울에는 오후 5시에 닫습니다.",
    "sources": [
     "https://www.much.go.kr/cooperation/net/yan.do"
-   ]
+   ],
+   "photoAlt": "벽에 사진과 설명이 걸린 전시실"
   },
   "zoorarium": {
    "contentId": "2782865",
@@ -146,7 +153,8 @@
    "tip": "실내 동물원과 놀이 공간입니다. 놀이 공간에서는 양말을 신어야 합니다. 공식 안내가 실제와 다를 수 있다고 적혀 있어 070-8860-7542로 확인하는 편이 좋습니다.",
    "sources": [
     "https://zoorarium.com/branches/paju"
-   ]
+   ],
+   "photoAlt": "ZOORARIUM 간판이 걸린 상가 건물"
   },
   "folkpaju": {
    "contentId": "2738515",
@@ -162,7 +170,8 @@
    "tip": "무료입니다. 어린이박물관은 온라인 예약이 있습니다.",
    "sources": [
     "https://www.nfm.go.kr/home/subIndex/1241.do"
-   ]
+   ],
+   "photoAlt": "잔디밭 앞에 이름이 적힌 유리 외벽의 박물관"
   },
   "zoozoo": {
    "contentId": "127877",
@@ -180,7 +189,8 @@
    "tip": "겨울에는 회전썰매를 운영합니다.",
    "sources": [
     "https://zoozoo.kr/"
-   ]
+   ],
+   "photoAlt": "오리배가 떠 있는 연못과 둥근 흰 건물"
   },
   "goyangkids": {
    "contentId": "2551413",
@@ -198,7 +208,8 @@
    "sources": [
     "https://www.goyangcm.or.kr/",
     "https://access.visitkorea.or.kr/ms/detail.do?cotId=d9b3a96e-e297-4170-95d7-3783afba07e2"
-   ]
+   ],
+   "photoAlt": "노랑과 초록 조각으로 꾸민 박물관 입구"
   },
   "baekje": {
    "contentId": "1916296",
@@ -214,7 +225,8 @@
    "tip": "무료입니다. 상설전시실이 2026년 12월 22일에 다시 열었습니다.",
    "sources": [
     "http://baekjemuseum.seoul.go.kr"
-   ]
+   ],
+   "photoAlt": "넓은 마당에 선 갈색 석재 박물관 건물"
   },
   "baekjekids": {
    "contentId": "130274",
@@ -230,7 +242,8 @@
    "tip": "무료입니다. 주말은 예약제입니다.",
    "sources": [
     "http://baekjemuseum.seoul.go.kr"
-   ]
+   ],
+   "photoAlt": "돌벽으로 된 낮은 박물관 건물과 입구"
   },
   "seoullife": {
    "contentId": "2638474",
@@ -246,7 +259,8 @@
    "tip": "무료입니다. 어린이체험실은 예약제입니다.",
    "sources": [
     "https://museum.seoul.go.kr/sulm"
-   ]
+   ],
+   "photoAlt": "이름 조형물과 나무가 앞에 있는 박물관 건물"
   },
   "nowon": {
    "contentId": "2745731",
@@ -264,7 +278,8 @@
    "sources": [
     "https://www.nowoncosmos.or.kr/",
     "https://jr.etnews.com/20260511000384"
-   ]
+   ],
+   "photoAlt": "초록 유리벽과 원통형 탑이 있는 과학관 건물"
   },
   "changgyeong": {
    "contentId": "126511",
@@ -280,7 +295,8 @@
    "tip": "대온실은 실내입니다. 겨울에는 오후 5시 30분 전에 봐야 합니다.",
    "sources": [
     "https://royal.khs.go.kr/ROYAL/contents/R702000000.do"
-   ]
+   ],
+   "photoAlt": "넓은 돌마당 너머로 보이는 창경궁 전각"
   },
   "sori": {
    "contentId": "2678273",
@@ -296,7 +312,8 @@
    "tip": "무료입니다. 소리를 직접 듣고 만져 보는 전시가 있습니다.",
    "sources": [
     "https://museum.seoul.go.kr/sekm"
-   ]
+   ],
+   "photoAlt": "나무 의자와 책이 있는 한옥 실내"
   },
   "maritime": {
    "contentId": "3447437",
@@ -312,7 +329,8 @@
    "tip": "무료입니다. 어린이박물관은 예약이 필요합니다.",
    "sources": [
     "https://www.inmm.or.kr/ko/place/display/list.do"
-   ]
+   ],
+   "photoAlt": "물결처럼 층이 진 흰색 박물관 건물"
   },
   "openport": {
    "contentId": "2601710",
@@ -329,7 +347,8 @@
    "sources": [
     "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=248250",
     "https://www.famtimes.co.kr/news/articleView.html?idxno=707758"
-   ]
+   ],
+   "photoAlt": "아치 문과 작은 돔이 있는 석조 건물"
   },
   "jobworld": {
    "contentId": "1907759",
@@ -346,7 +365,8 @@
    "sources": [
     "https://www.koreajobworld.or.kr/reserve/ind/child/100157"
    ],
-   "minMonths": 48
+   "minMonths": 48,
+   "photoAlt": "넓은 계단 위에 날개처럼 펼쳐진 유리 건물"
   },
   "moka": {
    "contentId": "2371001",
@@ -362,7 +382,8 @@
    "tip": "만 3세 미만은 보호자와 함께 들어갑니다.",
    "sources": [
     "https://www.hmoka.org/visit/information/main.do"
-   ]
+   ],
+   "photoAlt": "곡선 책장과 나무 계단이 있는 흰색 도서 공간"
   },
   "njp": {
    "contentId": "631003",
@@ -395,7 +416,8 @@
    "sources": [
     "https://www.ngii.go.kr/map/main.do",
     "https://m.news.nate.com/view/20261201n02286"
-   ]
+   ],
+   "photoAlt": "큰 한반도 옛 지도가 걸린 둥근 전시실"
   },
   "osanbird": {
    "contentId": "3057781",
@@ -410,7 +432,8 @@
    "sources": [
     "https://pf.kakao.com/_vRjUG",
     "https://www.ktriptips.com/kor/tourspot/3057781"
-   ]
+   ],
+   "photoAlt": "유리 지붕 아래 나무 모양 놀이 계단과 돌벽이 있는 실내"
   },
   "safety": {
    "contentId": "3012433",
@@ -426,7 +449,8 @@
    "tip": "무료이고 예약이 필요합니다. 유아 코스는 5세부터입니다.",
    "sources": [
     "https://ggsec.gg.go.kr/sub02_01_01"
-   ]
+   ],
+   "photoAlt": "노란 의자가 놓인 경찰 지구대 모양의 체험실"
   }
  },
  "stays": {
@@ -443,7 +467,8 @@
     "https://ryokan-pass.com/hotel/pension_swiss"
    ],
    "note": "큰 독채라 4인에게는 넓습니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "단풍나무가 있는 마당과 2층 독채 건물"
   },
   "chateau": {
    "contentId": "4144992",
@@ -458,7 +483,8 @@
     "https://mom-mom.net/travel/places/6904585f6143ad70b2349573"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "작은 성처럼 돌로 쌓은 2층 건물"
   },
   "sonobelle": {
    "contentId": "136060",
@@ -472,7 +498,8 @@
     "https://www.sonohotelsresorts.com/belle_yp/resort/detail/RM00000451"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "조명이 켜진 저녁 정원과 리조트 건물"
   },
   "mirinae": {
    "contentId": "2755846",
@@ -487,7 +514,8 @@
     "https://www.ardentnews.co.kr/news/articleView.html?idxno=22391"
    ],
    "note": "지금 이름은 미리내힐빙클럽입니다. 객실에서 취사할 수 없습니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "숲속 산자락에 모인 흰 건물과 독채"
   },
   "terra": {
    "contentId": "2622255",
@@ -501,7 +529,8 @@
     "http://theterra.co.kr/content/rooms8.php"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoPage": "http://theterra.co.kr/"
   },
   "sallim": {
    "contentId": "2603894",
@@ -516,7 +545,8 @@
     "https://www.oneulbamn.com/service/list_detail?p_id=TPORT_20511&startdate=20260930&enddate=20261001&ppnum=2"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoPage": "http://slc98.com/"
   },
   "ymca": {
    "contentId": "2818337",
@@ -531,7 +561,8 @@
     "https://www.koreatriptips.com/accommodation/2818337.html"
    ],
    "note": "영유아도 인원에 포함됩니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "노란 외벽과 유리로 된 유스센터 건물"
   },
   "lotteworld": {
    "contentId": "142766",
@@ -545,7 +576,8 @@
     "https://www.lottehotel.com/world-hotel/ko/rooms/residential-deluxe-doubledouble-room"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "석촌호수 옆 고층 호텔 전경"
   },
   "militopia": {
    "contentId": "2476860",
@@ -560,7 +592,8 @@
     "http://militopiahotel.com/page.php?Main=2&sub=4"
    ],
    "note": "4인은 인원 추가비가 있습니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "해 질 녘 불이 켜진 호텔 외관"
   },
   "ninetree": {
    "contentId": "3079823",
@@ -574,7 +607,8 @@
     "https://www.ninetreehotels.com/nth4/"
    ],
    "note": "벙커 침대 2개입니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "저녁 거리의 고층 호텔 외관"
   },
   "orakai-insadong": {
    "contentId": "3464880",
@@ -590,7 +624,8 @@
     "https://www.tripstore.kr/domestic/properties/01a084f9-c7c3-7e82-a7cc-664666e1671a"
    ],
    "note": "네 번째 사람은 추가비가 있을 수 있습니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoPage": "https://access.visitkorea.or.kr/acm/detail.do?cotId=89baf4af-1aac-4917-ae9b-4b0c1a2b4f48"
   },
   "oakwood": {
    "contentId": "2007951",
@@ -607,7 +642,8 @@
     "https://nol.yanolja.com/stay/domestic/3001227"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "공원 너머로 보이는 송도의 초고층 건물"
   },
   "gyeongwonjae": {
    "contentId": "2475088",
@@ -622,7 +658,8 @@
     "https://www.ajunews.com/view/20261014174423454"
    ],
    "note": "가격이 높은 스위트입니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "고층 건물 사이에 자리한 한옥 호텔 전경"
   },
   "orakai-cgs": {
    "contentId": "3466132",
@@ -636,7 +673,8 @@
     "https://nol.yanolja.com/stay/domestic/3017023?roomTypeId=714495&ratePlanId=856502"
    ],
    "note": "객실 두 개를 이어 붙인 방입니다.",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoPage": "https://cgs.orakaihotels.com/kr/"
   },
   "goldentulip": {
    "contentId": "3079710",
@@ -651,7 +689,8 @@
     "https://oneulbamn.com/service/list_detail?p_id=TPORT_131126&startdate=20261206&enddate=20261207&ppnum=2"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "노을 진 하늘 아래 홀로 선 고층 호텔"
   },
   "bezanson": {
    "contentId": "136063",
@@ -665,7 +704,8 @@
     "https://www.hanwharesort.co.kr/irsweb/resort3/resort/rs_room.do?bp_cd=0401"
    ],
    "note": "",
-   "dayUseOffered": false
+   "dayUseOffered": false,
+   "photoAlt": "꽃 화단 뒤로 보이는 리조트 정문"
   }
  },
  "plans": [

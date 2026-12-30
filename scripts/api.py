@@ -49,11 +49,25 @@ def genrank(path, **query):
     return _cached("G" + name, "https://www.genrank.com/api/v2" + name, {"Authorization": "Bearer " + GENRANK_KEY}, gap=2.2)
 
 
-def tour_common(content_id):
+def _tour(operation, content_id):
     query = {"MobileOS": "ETC", "MobileApp": "feasibility", "_type": "json", "numOfRows": 1000, "pageNo": 1, "contentId": content_id}
-    name = "detailCommon2?" + urllib.parse.urlencode(sorted(query.items()))
+    name = operation + "?" + urllib.parse.urlencode(sorted(query.items()))
     data = _cached("T" + name, "https://apis.data.go.kr/B551011/KorService2/" + name + "&" + urllib.parse.urlencode({"serviceKey": TOUR_KEY}))
-    return data["response"]["body"]["items"]["item"][0]
+    return data["response"]["body"]["items"]["item"]
+
+
+def tour_common(content_id):
+    return _tour("detailCommon2", content_id)[0]
+
+
+def tour_photo(content_id):
+    """Return (url, KOGL type) of the main photo, or of the first detail photo when there is no main one."""
+    common = tour_common(content_id)
+    url, kogl = common["firstimage"], common["cpyrhtDivCd"]
+    if not url:
+        detail = _tour("detailImage2", content_id)[0]
+        url, kogl = detail["originimgurl"], detail["cpyrhtDivCd"]
+    return url, int(kogl.removeprefix("Type"))
 
 
 def drive_minutes(points):
@@ -61,3 +75,23 @@ def drive_minutes(points):
     path = ";".join(f"{x},{y}" for x, y in points)
     data = _cached("O" + path, f"https://router.project-osrm.org/table/v1/driving/{path}?annotations=duration", gap=1.1)
     return [[round(seconds / 60) for seconds in row] for row in data["durations"]]
+
+
+def drive_route(points):
+    """Road shape through (lng, lat) points as "lng,lat lng,lat ...", which stays on one line in the published JSON."""
+    path = ";".join(f"{x},{y}" for x, y in points)
+    data = _cached("R" + path, f"https://router.project-osrm.org/route/v1/driving/{path}?overview=simplified&geometries=geojson", gap=1.1)
+    return " ".join(f"{x:.4f},{y:.4f}" for x, y in data["routes"][0]["geometry"]["coordinates"])
+
+
+def save_photo(url, path):
+    """Store the file byte for byte: KOGL type 3 photos must not be cropped, resized or converted."""
+    if path.exists():
+        return
+    request = urllib.request.Request(url.replace("http://", "https://"), headers={"User-Agent": "one-night-build"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        body = response.read()
+    if not body.startswith((b"\xff\xd8", b"\x89PNG")):
+        raise RuntimeError(f"{url} is not a JPEG or PNG")
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(body)

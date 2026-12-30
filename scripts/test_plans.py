@@ -1,7 +1,8 @@
 """Checks the published data against the agreed rules. Run: python3 scripts/test_plans.py"""
-import json, pathlib, unittest
+import json, math, pathlib, unittest
 
-DATA = json.loads((pathlib.Path(__file__).resolve().parent.parent / "data/plans.json").read_text(encoding="utf-8"))
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
 SATURDAY, SUNDAY = 6, 0
 
 
@@ -34,6 +35,26 @@ class PlansTest(unittest.TestCase):
         self.assertEqual({r["weeksSeen"] for r in DATA["repeated"]}, {len(DATA["weeks"])})
         suggested = {s["name"] for p in DATA["plans"] for s in (p["main"], p["day2"])}
         self.assertFalse(suggested & {r["name"] for r in DATA["repeated"]})
+
+    def test_every_route_passes_its_three_stops(self):
+        for p in DATA["plans"]:
+            for s in p["stays"]:
+                with self.subTest(p["id"], stay=s["id"]):
+                    road = [tuple(map(float, pair.split(","))) for pair in s["route"].split(" ")]
+                    for spot, points in ((p["main"], road[:1]), (s, road), (p["day2"], road[-1:])):
+                        nearest = min(math.hypot((x - spot["lng"]) * 88.3, (y - spot["lat"]) * 111) for x, y in points)
+                        self.assertLess(nearest, 1, f"{spot['name']} is {nearest:.1f}km off the road")
+
+    def test_photos_exist_with_a_licence_we_may_publish(self):
+        photos = [spot["photo"] for p in DATA["plans"] for spot in (p["main"], p["day2"], *p["stays"]) if "photo" in spot]
+        self.assertEqual(len({photo["src"] for photo in photos}), 36)
+        for stay in (s for p in DATA["plans"] for s in p["stays"]):
+            self.assertTrue("photo" in stay or stay["photoPage"].startswith("http"), stay["name"])
+        for photo in photos:
+            with self.subTest(photo["src"]):
+                self.assertIn(photo["kogl"], (1, 3))
+                self.assertTrue(photo["alt"])
+                self.assertTrue((ROOT / photo["src"]).is_file())
 
     def test_no_raw_answers_and_genrank_is_credited(self):
         raw = json.dumps(DATA)

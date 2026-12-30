@@ -1,7 +1,7 @@
-"""Merge facts checked page by page (data/verified.json) with API data into data/plans.json, the only file the page reads."""
+"""Merge facts checked page by page (data/verified.json) with API data into data/plans.json, and save the photos."""
 import json, re
 
-from api import ROOT, drive_minutes, genrank, tour_common
+from api import ROOT, drive_minutes, drive_route, genrank, save_photo, tour_common, tour_photo
 
 WEEKS = ["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"]
 CATEGORIES = ["places-travel", "places-cultural", "places-entertainment", "places-sports", "places-cities"]
@@ -56,12 +56,19 @@ def main():
 
     def spot(kind, key):
         item = dict(verified[kind][key])
-        common = tour_common(item.pop("contentId"))
+        content_id = item.pop("contentId")
+        common = tour_common(content_id)
         item.pop("contentTypeId")
         aliases = item.pop("aliases", None)
+        photo_alt = item.pop("photoAlt", None)
         item |= {"id": key, "address": common["addr1"], "lng": float(common["mapx"]), "lat": float(common["mapy"]), "checkedAt": verified["checkedAt"]}
         if aliases:
             item["weeksSeen"] = weeks_mentioned(answers, aliases)
+        if photo_alt:
+            url, kogl = tour_photo(content_id)
+            extension = url.rsplit(".", 1)[-1].lower()
+            item["photo"] = {"src": f"photos/{key}.{extension}", "alt": photo_alt, "kogl": kogl}
+            save_photo(url, ROOT / item["photo"]["src"])
         return item
 
     plans = []
@@ -71,11 +78,12 @@ def main():
         minutes = drive_minutes([(s["lng"], s["lat"]) for s in [main_spot, *stays, day2]])
         for i, stay in enumerate(stays, 1):
             stay |= {"minutesFromMain": minutes[0][i], "minutesToDay2": minutes[i][-1]}
+            stay["route"] = drive_route([(s["lng"], s["lat"]) for s in (main_spot, stay, day2)])
         plans.append({"id": plan["main"], "main": main_spot, "stays": stays, "day2": day2})
 
     repeated = [{"name": r["name"], "weeksSeen": weeks_recommended(answers, r["aliases"])} for r in verified["repeated"]]
     output = {
-        "credits": ["출처: GenRank.com", "한국관광공사 TourAPI", "이동 시간: OSRM, © OpenStreetMap contributors"],
+        "credits": ["출처: GenRank.com", "한국관광공사 TourAPI", "이동 시간과 경로: OSRM, © OpenStreetMap contributors"],
         "weeks": WEEKS, "questions": used, "answers": len(answers),
         "exampleChildAges": verified["exampleChildAges"], "repeated": repeated, "plans": plans,
     }
