@@ -1,9 +1,10 @@
-"""Merge facts checked page by page (data/verified.json) with API data into data/plans.json, save the photos, and write the pages.
-python3 build.py --weekly counts the newest four weeks again and leaves the rest of plans.json alone. It needs only the GenRank key."""
-import collections, datetime, json, re, sys
+"""Merge facts checked page by page (data/verified.json) with API data, compose this week's plans into data/plans.json, and write the pages.
+python3 build.py --weekly counts the newest four weeks and composes the plans again from the places already saved. It needs only the GenRank key."""
+import collections, datetime, itertools, json, re, sys
 
 import pages
-from api import ROOT, drive_route, drive_table, genrank, save_photo, tour_common, tour_photo
+from api import ROOT, drive_route, drive_table, genrank, save_photo, tour_common, tour_names, tour_photo
+from compose import Facts, compose, next_weekend, route_works, with_choices
 
 CATEGORIES = ["places-travel", "places-cultural", "places-entertainment", "places-sports", "places-cities"]
 GENERAL = {"places-best-general", "places-best-general-2", "shopping-best-general-4"}
@@ -13,7 +14,7 @@ WITH_CHILDREN = re.compile("가족|아이")
 AGE = re.compile(r"\d\s*(세(?![기계대])|살|개월)")
 CLOSED = re.compile("휴무|휴관|휴원|휴장|쉬는 ?날|무휴")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-Answer = collections.namedtuple("Answer", "week slug model family text names raw")  # text and names are normalized, raw is the answer as written
+Answer = collections.namedtuple("Answer", "week slug model text names raw")  # text and names are normalized, raw is the answer as written
 
 
 def norm(text):
@@ -63,11 +64,10 @@ def load_answers(weeks):
         if len(results) < 4:
             continue  # a question missing any of the four weeks would make places look rare
         used[slug] = text
-        family = bool(WITH_CHILDREN.search(text)) or slug.startswith("entertainment")
         for week, result in results.items():
             for r in result["responses"]:
                 if r["status"] == "ok":
-                    answers.append(Answer(week, slug, r["model_id"], family, norm(r["response_text"] or ""), {norm(e["name"]) for e in r["entities"]}, r["response_text"] or ""))
+                    answers.append(Answer(week, slug, r["model_id"], norm(r["response_text"] or ""), {norm(e["name"]) for e in r["entities"]}, r["response_text"] or ""))
     return answers, used
 
 
@@ -77,8 +77,8 @@ def mentions(answers, aliases):
 
 
 def weeks_recommended(answers, aliases):
-    """Strict match (exact name, family questions only), so a repeated place is never overcounted."""
-    return {a.week for a in answers if a.family and a.names & set(aliases)}
+    """Strict match (exact name), so a repeated place is never overcounted."""
+    return {a.week for a in answers if a.names & set(aliases)}
 
 
 def weekly(answers, weeks, slug, repeated):
@@ -113,19 +113,19 @@ def unsaid(answers, used):
     return {"questions": len({a.slug for a in asked}), "answers": len(asked), "age": sum(bool(AGE.search(a.raw)) for a in asked), "closed": sum(bool(CLOSED.search(a.raw)) for a in asked)}
 
 
-def count(plans, verified):
-    """Everything on the page that comes from GenRank. Writes each place's counts into the plans."""
+def count(places, verified):
+    """Everything on the page that comes from GenRank. Writes each place's counts into the places."""
     weeks = recent_weeks(datetime.datetime.now(KST).date())
     five_weeks, used = load_answers(weeks)
     answers = [a for a in five_weeks if a.week in weeks[1:]]
-    for plan in plans:
-        for place in filter(None, (plan["main"], plan["day2"], plan.get("spare"))):
-            found = mentions(answers, verified["places"][place["id"]]["aliases"])
-            by_question = collections.Counter(slug for _, slug in found)
-            place |= {"weeksSeen": len({week for week, _ in found}), "answersSeen": len(found),
-                      "seenIn": [{"slug": slug, "text": used[slug]} for slug, _ in by_question.most_common(3)]}
+    for key, place in places.items():
+        found = mentions(answers, verified["places"][key]["aliases"])
+        by_question = collections.Counter(slug for _, slug in found)
+        place |= {"weeksSeen": len({week for week, _ in found}), "answersSeen": len(found),
+                  "seenIn": [{"slug": slug, "text": used[slug]} for slug, _ in by_question.most_common(3)]}
     struck = [r for r in verified["watched"] if len(weeks_recommended(answers, r["aliases"])) == 4]
     rows = [{"slug": slug, "text": used[slug], **weekly(answers, weeks[1:], slug, struck)} for slug in verified["weekly"] if slug in used]
+    report_candidates(answers, verified)
     return {
         "weeks": weeks[1:], "questions": len(used), "answers": len(answers),
         "weekly": [row for row in rows if all(row["seen"])], "changes": changes(five_weeks, weeks, verified["watched"]), "unsaid": unsaid(answers, used), "watched": len(verified["watched"]),
@@ -133,58 +133,89 @@ def count(plans, verified):
     }
 
 
-def save(output):
+def report_candidates(answers, verified):
+    """Name the places in our regions that answers mention and nobody has checked yet. Only a log line: a person checks them first."""
+    known = {norm(alias) for item in [*verified["places"].values(), *verified["watched"]] for alias in item["aliases"]}
+    named = set().union(*(a.names for a in answers))
+    for region, names in json.loads((ROOT / "data/names.json").read_text(encoding="utf-8")).items():
+        print(f"not checked yet in {region}: {', '.join(name for name in names if norm(name) in named - known) or 'none'}")
+
+
+def save(base, verified, before):
+    """Compose the plans, keep every plan that was ever published, and write the pages."""
+    saved = json.loads((ROOT / "data/drives.json").read_text(encoding="utf-8"))
+    counted = count(base["places"], verified)
+    weekend = next_weekend(datetime.datetime.now(KST).date())
+    facts = Facts(base["places"], base["stays"], saved["drives"], base["origins"], weekend)
+    repeated = {r["name"]: r["answersSeen"] for r in counted["repeated"]}
+    concepts = [with_choices(c, verified["places"], verified["stays"], saved["drives"]) for c in verified["concepts"]]
+    plans, plan_changes = compose(concepts, facts, repeated, before and before["plans"])
+    if before and before["weekend"] == [day.isoformat() for day in weekend]:
+        plan_changes = (before["planChanges"] or []) + plan_changes or before["planChanges"]  # the second run of a week keeps what the first one announced
+    for plan in plans:
+        stops = [f"{a}>{b}" for a, b in legs(plan["first"], plan["stays"], plan["day2"])]
+        homes = [leg for home in base["origins"] for leg in (f"{home['id']}>{plan['first'][0]}", f"{plan['day2']}>{home['id']}")]
+        spare = [f"{plan['spare']['from']}>{plan['spare']['place']}"] if plan["spare"] else []
+        plan |= {"drives": {leg: saved["drives"][leg] for leg in [*stops, *homes, *spare]}, "roads": {leg: saved["roads"][leg] for leg in stops}}
+    sent = {plan["page"]: plan for plan in [*(before["sent"] if before else []), *plans]}
+    output = base | counted | {"weekend": [day.isoformat() for day in weekend], "plans": plans, "planChanges": plan_changes, "sent": list(sent.values())}
     (ROOT / "data/plans.json").write_text(json.dumps(output, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     pages.write(output)
-    print(f"{output['weeks'][-1]}: {len(output['plans'])} plans, {len(output['repeated'])} repeated places, {output['questions']} questions, {output['answers']} answers, changes {output['changes']}")
+    print(f"{output['weeks'][-1]}: {len(plans)} plans for {output['weekend'][0]}, {len(output['repeated'])} repeated places, {output['questions']} questions, {output['answers']} answers, plan changes {plan_changes}")
+
+
+def legs(first, stays, day2):
+    """Every drive of a plan, for each stay it offers."""
+    return [*zip(first, first[1:]), *((first[-1], stay) for stay in stays), *((stay, day2) for stay in stays)]
 
 
 def main():
     verified = json.loads((ROOT / "data/verified.json").read_text(encoding="utf-8"))
+    published = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
+    before = published if "sent" in published else None
     if "--weekly" in sys.argv:
-        output = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
-        return save(output | count(output["plans"], verified))
+        return save({key: published[key] for key in ("credits", "rateNight", "origins", "regions", "places", "stays")}, verified, before)
 
-    def spot(kind, key, with_photo=True):
+    def spot(kind, key):
         item = dict(verified[kind][key])
         content_id = item.pop("contentId")
-        common = tour_common(content_id)
+        common = tour_common(content_id) if content_id else {"addr1": item["address"], "mapx": item["lng"], "mapy": item["lat"]}  # a place the tourism office does not list
         item.pop("contentTypeId")
+        item.pop("region")
         item.pop("aliases", None)
         photo_alt = item.pop("photoAlt", None)
         item |= {"id": key, "address": common["addr1"], "lng": float(common["mapx"]), "lat": float(common["mapy"]), "checkedAt": verified["checkedAt"]}
-        if photo_alt and with_photo:
+        if photo_alt:
             url, kogl = tour_photo(content_id)
             extension = url.rsplit(".", 1)[-1].lower()
             item["photo"] = {"src": f"photos/{key}.{extension}", "alt": photo_alt, "kogl": kogl}
             save_photo(url, ROOT / item["photo"]["src"])
         return item
 
-    def at(place):
-        return place["lng"], place["lat"]
-
-    plans = []
-    for plan in verified["plans"]:
-        main_spot, day2 = spot("places", plan["main"]), spot("places", plan["day2"])
-        stays = [spot("stays", key) for key in plan["stays"]]
-        spare = spot("places", plan["spare"], with_photo=False) if "spare" in plan else None
-        drives = drive_table([at(s) for s in [main_spot, *stays, day2, *([spare] if spare else [])]])
-        for i, stay in enumerate(stays, 1):
-            stay |= {"fromMain": drives[0][i], "toDay2": drives[i][3], "route": drive_route([at(s) for s in (main_spot, stay, day2)])}
-        plans.append({"id": plan["main"], "main": main_spot, "stays": stays, "day2": day2})
-        if spare:
-            spare |= {"fromMain": drives[0][4], "fromDay2": drives[3][4]}
-            plans[-1]["spare"] = spare
-
+    places = {key: spot("places", key) for key in verified["places"]}
+    stays = {key: spot("stays", key) for key in verified["stays"]}
     origins = verified["origins"]
-    from_home = drive_table([at(p) for p in [*origins, *(plan["main"] for plan in plans)]])
-    for j, plan in enumerate(plans, len(origins)):
-        plan["fromHome"] = {origin["id"]: from_home[i][j] for i, origin in enumerate(origins)}
-
+    points = {**{home["id"]: home for home in origins}, **places, **stays}
+    at = lambda key: (points[key]["lng"], points[key]["lat"])
+    drives, roads = {}, {}
+    for region in verified["regions"]:
+        stops = {key for kind in ("places", "stays") for key, item in verified[kind].items() if item["region"] == region["id"]}
+        keys = [*(home["id"] for home in origins), *sorted(stops)]
+        table = drive_table([at(key) for key in keys])
+        drives |= {f"{a}>{b}": table[i][j] for i, a in enumerate(keys) for j, b in enumerate(keys) if a != b}
+        region |= {axis: sum(points[key][axis] for key in stops) / len(stops) for axis in ("lng", "lat")}
+        facts = Facts(places, stays, drives, origins, None)
+        for concept in (with_choices(c, verified["places"], verified["stays"], drives) for c in verified["concepts"] if c["region"] == region["id"]):
+            for first, stay, day2 in itertools.product(concept["first"], concept["stays"], concept["day2"]):
+                if day2 not in first and route_works(first, stay, day2, facts):
+                    for a, b in legs(first, [stay], day2):
+                        roads.setdefault(f"{a}>{b}", drive_route([at(a), at(b)]))
+    (ROOT / "data/drives.json").write_text(json.dumps({"drives": drives, "roads": roads}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    (ROOT / "data/names.json").write_text(json.dumps({region["name"]: tour_names(region["districts"]) for region in verified["regions"]}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     save({
         "credits": ["출처: GenRank.com", "한국관광공사 TourAPI", "이동 거리, 시간과 경로: OSRM, © OpenStreetMap contributors"],
-        "rateNight": verified["rateNight"], "origins": origins, **count(plans, verified), "plans": plans,
-    })
+        "rateNight": verified["rateNight"], "origins": origins, "regions": verified["regions"], "places": places, "stays": stays,
+    }, verified, before)
 
 
 if __name__ == "__main__":

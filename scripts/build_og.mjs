@@ -1,4 +1,4 @@
-// Draw the preview images: og.png for the first screen and og/{plan}.png for each plan.
+// Draw the preview images: og.png for the first screen and og/{concept}.png for each concept.
 // Needs Playwright with WebKit, installed outside this repository: PLAYWRIGHT_DIR=/path/to/project node scripts/build_og.mjs
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -6,8 +6,8 @@ import path from "node:path";
 
 const { webkit } = createRequire(path.resolve(process.env.PLAYWRIGHT_DIR ?? ".", "x.js"))("playwright");
 const root = path.resolve(import.meta.dirname, "..");
-const { plans, repeated } = JSON.parse(fs.readFileSync(path.join(root, "data/plans.json")));
-const region = (id) => fs.readFileSync(path.join(root, `${id}.html`), "utf8").match(/id="plan-title".*?<strong>(.*?)<\/strong>/)[1];
+const { plans, repeated, regions, places } = JSON.parse(fs.readFileSync(path.join(root, "data/plans.json")));
+const region = (id) => regions.find((r) => r.id === id).name;
 
 const picture = (plan) => `<!doctype html><html lang="ko"><meta charset="utf-8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
@@ -26,7 +26,7 @@ s { color: #cfe6dc; text-decoration: line-through 4px #ffd400; margin-right: 16p
 </style>
 <h1>뻔한 데 말고, <span>하룻밤</span></h1>
 <main><div class="sign"><p>↑ AI가 4주 내내 추천한 곳</p><p>${repeated.slice(0, 11).map((r) => `<s>${r.name}</s>`).join(" ")}</p><p>출처: GenRank.com</p></div>
-<div class="exit"><b>${region(plan.id)}</b><strong>${plan.main.name}</strong><p>다음 날 ${plan.day2.name}</p></div></main></html>`;
+<div class="exit"><b>${region(plan.region)}</b><strong>${plan.title}</strong><p>${plan.first.map((key) => places[key].name).join(", ")}</p></div></main></html>`;
 
 const browser = await webkit.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

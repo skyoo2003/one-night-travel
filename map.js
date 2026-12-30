@@ -63,17 +63,19 @@ function scaleBar({ width, height, pxPerKm }) {
 
 const parseRoute = (text) => text.split(" ").map((pair) => pair.split(",").map(Number));
 
-/** First day, the chosen stay and the second day, joined by the real road shape. */
-export function drawPlanMap(box, area, plan, chosen) {
+/** The stops in order with the chosen stay, joined by the real road shape. The other stay is only a faint dot. */
+export function drawPlanMap(box, area, { stops: places, stays, chosen, roads }) {
   const lngLat = (place) => [place.lng, place.lat];
-  // Both routes set the frame, so switching stays does not move the map.
-  const frame = fit(box, [plan.main, plan.day2, ...plan.stays].map(lngLat).concat(plan.stays.flatMap((stay) => parseRoute(stay.route))), Math.min(44, box.clientHeight / 5));
-  const roadPoints = parseRoute(chosen.route).map(frame.at);
+  const pairs = places.slice(1).map((place, i) => roads[`${places[i].id}>${place.id}`]);
+  // Every road sets the frame, so switching stays does not move the map.
+  const frame = fit(box, [...places, ...stays].map(lngLat).concat(Object.values(roads).flatMap(parseRoute)), Math.min(44, box.clientHeight / 5));
+  const roadPoints = pairs.flatMap(parseRoute).map(frame.at);
   const road = `M${roadPoints.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}`;
-  const other = plan.stays.find((stay) => stay !== chosen);
   const named = frame.width >= 600; // a phone has no room for names, and the cards follow right below
-  const stops = [["첫날", "sight", plan.main], ["숙소", "lodging", chosen], ["둘째 날", "sight", plan.day2], ["다른 숙소", "other", other]]
-    .map(([role, kind, place]) => ({ text: named && kind !== "other" ? `${role} ${place.name}` : role, kind, at: frame.at(lngLat(place)) }));
+  const stops = [
+    ...places.map((place, i) => ({ text: named ? `${i + 1} ${place.name}` : `${i + 1}`, kind: place === chosen ? "lodging" : "sight", at: frame.at(lngLat(place)) })),
+    ...stays.filter((stay) => stay !== chosen).map((stay) => ({ text: "다른 숙소", kind: "other", at: frame.at(lngLat(stay)) })),
+  ];
   const taken = stops.map(({ at: [x, y] }) => ({ x: x - 9, y: y - 9, w: 18, h: 18 }));
   taken.push({ x: 0, y: frame.height - 34, w: frame.width / 4 + 60, h: 34 });
   roadPoints.slice(1).forEach(([x, y], i) => {
@@ -104,50 +106,18 @@ export function drawPlanMap(box, area, plan, chosen) {
     scaleBar(frame)));
 }
 
-/** Push crowded markers apart until each one can be pressed on its own. */
-export function spread(points, gap, width, height) {
-  const out = points.map(([x, y]) => [x, y]);
-  for (let round = 0; round < 400; round++) {
-    for (let i = 0; i < out.length; i++) {
-      for (let j = i + 1; j < out.length; j++) {
-        const [dx, dy] = [out[j][0] - out[i][0] || 0.01, out[j][1] - out[i][1]];
-        const distance = Math.max(Math.abs(dx), Math.abs(dy)); // markers are square
-        if (distance >= gap) continue;
-        const push = (gap - distance) / 2 / distance;
-        out[i] = [out[i][0] - dx * push, out[i][1] - dy * push];
-        out[j] = [out[j][0] + dx * push, out[j][1] + dy * push];
-      }
-    }
-    for (const p of out) {
-      p[0] = Math.min(Math.max(p[0], gap / 2), width - gap / 2);
-      p[1] = Math.min(Math.max(p[1], gap / 2), height - gap / 2);
-    }
-  }
-  return out;
-}
-
-/** Every plan by exit number. Mouse and touch only: the list beside it is the accessible control. */
-export function drawPicker(box, area, plans, { current, available, name, onPick }) {
-  const frame = fit(box, plans.map((plan) => [plan.main.lng, plan.main.lat]), 36);
-  const dots = plans.map((plan) => frame.at([plan.main.lng, plan.main.lat]));
-  const size = 32;
-  const spots = spread(dots, size + 4, frame.width, frame.height);
-  const shown = plans.map((plan, i) => ({ plan, number: i + 1, dot: dots[i], spot: spots[i] })).filter(({ plan }) => available.includes(plan));
-  const pins = spots.map(([x, y]) => ({ x: x - size / 2, y: y - size / 2, w: size, h: size }));
-  const cityNames = [["서울", [126.92, 37.5]], ["인천", [126.7, 37.42]]]
-    .map(([text, point]) => ({ text, at: frame.at(point) }))
-    .filter(({ at: [x, y] }) => area.length && !pins.some((pin) => overlap(pin, { x: x - 16, y: y - 14, w: 32, h: 18 })));
+/** The regions by name. Mouse and touch only: the list beside it is the accessible control. */
+export function drawPicker(box, area, regions, open, pick) {
+  const frame = fit(box, [[126.2, 37.05], [127.7, 38.15]], 10); // the whole capital area, however few regions are open
+  const signs = placeLabels(regions.map(({ id, name, lng, lat }) => ({ id, text: name, at: frame.at([lng, lat]) })), [], frame);
   box.replaceChildren(canvas(frame,
     land(area, frame),
-    ...cityNames.map(({ text, at: [x, y] }) => s("text", { class: "town", x, y }, text)),
-    ...shown.map(({ dot, spot }) => s("path", { class: "leader", d: `M${dot}L${spot}` })),
-    ...shown.map(({ dot: [cx, cy] }) => s("circle", { class: "dot", cx, cy, r: 3.5 })),
-    ...shown.map(({ plan, number, spot: [x, y] }) => {
-      const pin = s("g", { class: plan === current ? "pin current" : "pin" },
-        s("title", {}, name(plan)),
-        s("rect", { x: x - size / 2, y: y - size / 2, width: size, height: size, rx: 7 }),
-        s("text", { x, y: y + 6 }, String(number)));
-      pin.addEventListener("click", () => onPick(plan));
+    ...signs.map(({ at: [cx, cy] }) => s("circle", { class: "dot", cx, cy, r: 5 })),
+    ...signs.map(({ id, text, box: b }) => {
+      const pin = s("g", { class: id === open ? "pin on" : "pin" },
+        s("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 7 }),
+        s("text", { x: b.x + b.w / 2, y: b.y + b.h / 2 + 5 }, text));
+      pin.addEventListener("click", () => pick(id));
       return pin;
     }),
     scaleBar(frame)));

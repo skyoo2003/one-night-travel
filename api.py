@@ -1,5 +1,5 @@
 """GenRank and TourAPI clients. Responses are cached outside the published data; keys are masked in anything stored."""
-import hashlib, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
+import hashlib, itertools, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ.get("ONE_NIGHT_CACHE", ROOT / ".cache"))
@@ -49,15 +49,46 @@ def genrank(path, **query):
     return _cached("G" + name, "https://www.genrank.com/api/v2" + name, {"Authorization": "Bearer " + GENRANK_KEY}, gap=2.2)
 
 
-def _tour(operation, content_id):
-    query = {"MobileOS": "ETC", "MobileApp": "feasibility", "_type": "json", "numOfRows": 1000, "pageNo": 1, "contentId": content_id}
+def _tour(operation, content_id, **more):
+    query = {"MobileOS": "ETC", "MobileApp": "feasibility", "_type": "json", "numOfRows": 1000, "pageNo": 1, "contentId": content_id, **more}
     name = operation + "?" + urllib.parse.urlencode(sorted(query.items()))
     data = _cached("T" + name, "https://apis.data.go.kr/B551011/KorService2/" + name + "&" + urllib.parse.urlencode({"serviceKey": TOUR_KEY}))
-    return data["response"]["body"]["items"]["item"]
+    items = data["response"]["body"]["items"]
+    return items["item"] if items else []
 
 
 def tour_common(content_id):
     return _tour("detailCommon2", content_id)[0]
+
+
+def tour_intro(content_id, kind):
+    """Opening hours, closed days, ages and phone number, as the tourism office wrote them."""
+    return (_tour("detailIntro2", content_id, contentTypeId=kind) or [{}])[0]
+
+
+def tour_rooms(content_id):
+    return _tour("detailInfo2", content_id, contentTypeId=32)
+
+
+def tour_list(districts, kinds=(12, 14)):
+    """Every sight (12), museum (14) or stay (32) the tourism office lists in these districts of Seoul, Incheon and Gyeonggi."""
+    listed = []
+    for province in (11, 28, 41):
+        for kind in kinds:
+            for page in itertools.count(1):
+                query = {"MobileOS": "ETC", "MobileApp": "feasibility", "_type": "json", "numOfRows": 1000, "pageNo": page, "contentTypeId": kind, "lDongRegnCd": province}
+                name = "areaBasedList2?" + urllib.parse.urlencode(sorted(query.items()))
+                data = _cached("T" + name, "https://apis.data.go.kr/B551011/KorService2/" + name + "&" + urllib.parse.urlencode({"serviceKey": TOUR_KEY}))
+                items = data["response"]["body"]["items"]
+                found = items["item"] if items else []
+                listed += [item for item in found if item["addr1"].split()[1:2] and item["addr1"].split()[1] in districts]
+                if len(found) < 1000:
+                    break
+    return listed
+
+
+def tour_names(districts):
+    return sorted({item["title"] for item in tour_list(districts)})
 
 
 def tour_photo(content_id):
