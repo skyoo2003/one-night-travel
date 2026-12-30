@@ -35,10 +35,10 @@ function start({ plans, origins }, area) {
     const reasons = [
       fun.length === 2 && `두 곳 모두 ${child}가 즐길 만합니다.`,
       fun.length === 1 && `${child}가 즐길 만한 곳은 ${fun[0].name}입니다.`,
-      age && !fun.length && `${child}가 즐길 만한 곳은 따로 없지만 가깝습니다.`,
+      age && !fun.length && `${child}가 즐길 만한 곳은 없습니다. 거리가 가까워 먼저 보여 드립니다.`,
       home && `${origins.find((o) => o.id === home).name}에서 ${homeDrive(plan.fromHome[home])}입니다.`,
     ].filter(Boolean);
-    say(`이 조건에 가장 맞는 계획은 ${plan.main.name}입니다. ${reasons.join(" ")}`);
+    say(`첫 번째 계획은 ${plan.main.name}입니다. ${reasons.join(" ")}`);
   }
 
   const drawMap = () => drawPlanMap($("plan-map"), area, current, chosenStay());
@@ -154,7 +154,7 @@ function start({ plans, origins }, area) {
     }
   });
 
-  /** Bring up the best plan for the choices. The page stays where it is, so the other choice is still at hand. */
+  /** Open the first plan for the choices. The page does not scroll, so the visitor can still change the other choice. */
   function showBest() {
     const [best] = list;
     if (!best) return sayTooYoung(barredBy(current, $("age").value), "있고, 남는 계획이 없습니다.");

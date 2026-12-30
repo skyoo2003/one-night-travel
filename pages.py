@@ -70,7 +70,7 @@ def fun_text(place):
 
 
 def glance(plan, data):
-    """The questions a family asks first, answered before any scrolling."""
+    """Price, ages and bookings, shown at the top of the plan."""
     main, day2, stays = plan["main"], plan["day2"], plan["stays"]
     night = f"{date(data['rateNight'], year=False)}(토) 4명"
     prices = [s["price"] for s in stays if s["vacant"]]
@@ -82,7 +82,7 @@ def glance(plan, data):
     rows = facts([
         ("숙박", f"{night} {min(prices):,}원부터" if prices else f"{night} 요금 확인 못 함"),
         ("숙소 위치", ", ".join(away)),
-        ("입장 나이", ". ".join(filter(None, entry))),
+        ("이용 나이", ". ".join(filter(None, entry))),
         ("즐길 나이", f"첫날 {fun_text(main)}, 둘째 날 {fun_text(day2)}"),
         ("미리 예약", ", ".join(ahead) or "필요하다는 안내 없음"),
     ])
