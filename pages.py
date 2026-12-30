@@ -210,6 +210,10 @@ EXAMPLE = """1일차
 - 오후: 서울대공원 동물원 산책 후 귀가"""
 
 
+def source(data):
+    return f'<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>'
+
+
 def opening(data):
     first = data["plans"][0]
     return f'''<header class="opening" id="opening">
@@ -222,18 +226,18 @@ def opening(data):
 </svg>
 <div class="wrap">
 <h1>뻔한 데 말고, <span>하룻밤</span></h1>
-<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> AI가 짜 준 계획을 붙여 넣으면 뻔한 곳을 지우고, 대신 갈 계획을 보여 드립니다.</p>
+<p class="lead"><b>차로 가는 4인 가족의 수도권 1박.</b> <span class="needs-js">AI가 짜 준 계획을 붙여 넣으면 AI가 매주 추천한 곳을 지우고, 대신 갈 곳을 보여 드립니다.</span></p>
 <div class="gantry">
 <form class="sign straight needs-js" id="paste">
 <label class="sign-label" for="pasted">AI가 짜 준 여행 계획</label>
 <p id="paste-help">지금은 예시입니다. 받은 계획으로 바꿔 보세요. 붙여 넣은 글은 이 브라우저 밖으로 나가지 않습니다.</p>
 <textarea id="pasted" rows="7" required aria-describedby="paste-help">{esc(EXAMPLE)}</textarea>
-<button class="button" id="strike" disabled>뻔한 곳 지우기</button>
+<button class="button" id="strike" disabled>매주 나온 곳 지우기</button>
 </form>
 <div class="sign straight" id="struck" hidden>
 <p class="verdict" id="verdict" tabindex="-1"></p>
-<div class="struck-lines" id="struck-lines" tabindex="0" role="region" aria-label="뻔한 곳이 있는 줄"></div>
-<p class="source">숫자는 AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
+<div class="struck-lines" id="struck-lines" tabindex="0" role="region" aria-label="지운 곳이 있는 줄"></div>
+{source(data)}
 <button class="text-link" id="again" type="button">다른 계획 붙여 넣기</button>
 </div>
 <div class="exit" id="exit">
@@ -260,7 +264,7 @@ def repeated(data):
 <h2 id="everywhere-title">AI가 4주 내내 추천한 {len(data["repeated"])}곳</h2>
 <ul class="repeated">{names}</ul>
 <p class="fact">뺀 곳은 {low}~{high}편, 남긴 곳은 {kept_low}~{kept_high}편</p>
-<p class="source">AI 답변 {data["answers"]:,}편 중 이름이 나온 편수이고, 인기 순위가 아닙니다. <a href="https://www.genrank.com/">출처: GenRank.com</a>, {date(data["weeks"][-1])}까지 {len(data["weeks"])}주</p>
+{source(data)}
 </div>
 </div>
 </section>'''

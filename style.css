@@ -73,7 +73,7 @@ a { color: inherit; }
 .theme select { grid-area: 1 / 1; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 :root:not([data-theme]) .theme :is(.sun, .moon), [data-theme="light"] .theme :is(.auto, .moon), [data-theme="dark"] .theme :is(.auto, .sun) { display: none; }
 
-.opening { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; }
+.opening { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: clip; }
 .road { position: absolute; inset: auto 0 0; width: 100%; height: 46%; }
 .opening .wrap { position: relative; width: 100%; padding-block: 16px; }
 .opening h1 { font-size: clamp(2.7rem, 13.6vw, 7rem); font-weight: 900; line-height: 1.1; letter-spacing: -.015em; }
@@ -87,10 +87,7 @@ a { color: inherit; }
 .straight { --c: var(--green); position: relative; }
 .repeated { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 8px 0 6px; }
 .repeated li { font-weight: 700; font-size: clamp(1rem, .82rem + .75vw, 1.5rem); }
-.repeated s { position: relative; white-space: nowrap; }
-.repeated s::after {
-  content: ""; position: absolute; left: -5px; right: -5px; top: 50%; height: 2px; background: var(--yellow);
-  }
+.repeated s { white-space: nowrap; }
 .fact { font-weight: 800; font-size: clamp(1.1rem, .95rem + .7vw, 1.5rem); line-height: 1.4; }
 .repeated small { margin-left: 3px; font-size: .72em; font-weight: 700; color: var(--yellow); }
 .source { font-size: .9rem; color: #d5eadf; }
@@ -109,9 +106,10 @@ a { color: inherit; }
 #paste-help { font-size: .95rem; }
 .verdict { font-weight: 800; font-size: clamp(1.2rem, 1rem + .9vw, 1.7rem); line-height: 1.35; }
 .verdict:focus { outline: none; }
-.struck-lines { max-height: 32svh; overflow: auto; margin: 10px 0; display: grid; gap: 4px; }
-.struck-lines s, .repeated s { color: var(--struck); text-decoration: none; }
-.struck-lines s { font-weight: 800; background: linear-gradient(var(--yellow) 0 0) 0 55% / 100% 3px no-repeat; animation: tape 260ms calc(200ms + var(--n) * 260ms) ease-out backwards; }
+.exit { scroll-margin-bottom: -82px; } /* no pager covers the opening, so take back the page's 96px scroll padding, less a small gap */
+.struck-lines { max-height: 26svh; overflow: auto; margin: 10px 0; display: grid; gap: 4px; }
+.struck-lines s, .repeated s { color: var(--struck); text-decoration: none; background: linear-gradient(var(--yellow) 0 0) 0 55% / 100% 3px no-repeat; }
+.struck-lines s { font-weight: 800; animation: tape 260ms calc(200ms + var(--n) * 260ms) ease-out backwards; }
 .struck-lines small { margin: 0 4px; color: var(--yellow); font-weight: 700; }
 #again { border: 0; padding: 0; background: none; color: inherit; font-family: inherit; text-decoration: underline; cursor: pointer; }
 .done .exit { visibility: visible; animation: pull-in 520ms 500ms cubic-bezier(.2, .9, .25, 1) backwards; }
@@ -119,7 +117,7 @@ a { color: inherit; }
 @keyframes pull-in { from { visibility: hidden; opacity: 0; transform: translateX(80px) rotate(3deg); } to { visibility: visible; opacity: 1; transform: none; } }
 @keyframes hang { from { opacity: 0; transform: perspective(900px) rotateX(-55deg); } to { opacity: 1; transform: none; } }
 
-html:not(.js) .exit { visibility: visible; animation: none; }
+html:not(.js) .exit { visibility: visible; }
 
 .brand { position: relative; padding: 14px 0; }
 .brand .wrap { padding-right: 84px; }

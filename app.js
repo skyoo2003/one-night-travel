@@ -113,7 +113,7 @@ function start({ plans, origins, repeated }, area) {
         if (!place) return [text];
         const name = Object.assign(document.createElement("s"), { textContent: text });
         name.style.setProperty("--n", order++);
-        const seen = Object.assign(document.createElement("small"), { textContent: `${repeated.find((r) => r.name === place).answersSeen}편` });
+        const seen = Object.assign(document.createElement("small"), { textContent: `${place.answersSeen}편` });
         return [name, seen];
       }));
       return row;
@@ -121,11 +121,11 @@ function start({ plans, origins, repeated }, area) {
     $("struck-lines").hidden = !places.size;
     $("verdict").textContent = places.size
       ? `AI가 4주 내내 추천한 곳이 ${places.size}곳 있습니다.`
-      : `AI가 4주 내내 추천한 수도권 ${repeated.length}곳은 이 계획에 없습니다. 수도권에서 하룻밤 묵는다면 이 계획도 있습니다.`;
+      : `AI가 4주 내내 추천한 수도권 ${repeated.length}곳은 여기에 없습니다. 수도권에서 하룻밤이라면 이렇게 가 보세요.`;
     $("paste").hidden = true;
     $("struck").hidden = false;
     $("opening").classList.add("done");
-    $("opening").scrollIntoView();
+    $("exit").scrollIntoView({ block: "nearest" }); // on a phone, just far enough to see where to go instead
     $("verdict").focus({ preventScroll: true });
   }
 
