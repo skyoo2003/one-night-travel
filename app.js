@@ -232,10 +232,11 @@ $("theme").addEventListener("change", ({ target }) => {
   } catch {} // private mode: the choice still holds until the page closes
 });
 
-// The page is rebuilt every Monday. When a rebuild fails the last good one stays up, so say how old it is.
-if ($("fresh") && Date.now() - Date.parse($("fresh").dataset.week) > 10 * 24 * 60 * 60 * 1000) {
+// The page is rebuilt on the Monday after each measured Sunday. When that fails the last good one stays up, so say how old it is.
+if ($("fresh") && Date.now() - Date.parse($("fresh").dataset.week) > 9 * 24 * 60 * 60 * 1000) {
   const [, month, day] = $("fresh").dataset.week.split("-").map(Number);
   $("fresh").textContent = `새 주 자료를 아직 받지 못했습니다. 지금 보이는 것은 ${month}월 ${day}일에 잰 자료입니다.`;
+  $("changes-title").textContent = `${month}월 ${day}일에 달라진 곳`;
 }
 
 async function begin() {

@@ -231,7 +231,7 @@ def opening(data):
 <div class="sign straight">
 <div class="weekly-head"><h2>이렇게 물으면 매주 같은 곳</h2><p class="weekly-dates" aria-hidden="true">{dates}</p></div>
 <ul class="weekly">{rows}</ul>
-<p class="source">같은 곳이 자주 나온 질문 {len(data["weekly"])}개입니다. AI 6곳이 그곳을 장소로 꼽은 답변을 셌습니다. {credit(data)}</p>
+<p class="source">같은 곳이 자주 나온 질문 {len(data["weekly"])}개입니다. AI가 그곳을 장소로 꼽은 답변을 셌습니다. {credit(data)}</p>
 </div>
 <div class="exit">
 <p class="exit-tab">대신 나가는 곳</p>
@@ -262,18 +262,18 @@ def news(data):
     return f'''<section class="news" aria-labelledby="unsaid-title">
 <div class="wrap">
 <div class="unsaid">
-<h2 id="unsaid-title">아이와 갈 곳을 물어도 나이를 적은 답은 <strong>{unsaid["answers"]}편 중 {unsaid["age"]}편</strong></h2>
+<h2 id="unsaid-title">아이와 갈 곳을 물어도 나이를 숫자로 적은 답은 <strong>{unsaid["answers"]}편 중 {unsaid["age"]}편</strong></h2>
 <p class="squares" aria-hidden="true">{squares}</p>
-<p>쉬는 날을 적은 답은 {unsaid["closed"]}편입니다. 그래서 계획에 넣은 {len(spots)}곳은 직접 찾아봤습니다. <b>{len(limits)}곳은 만 {limits[0]}~{limits[-1]}세부터</b>이고, <b>{closed}곳은 매주 하루 쉽니다.</b> 찾지 못한 것은 못 찾았다고 적었습니다.</p>
-<p class="basis">'가족'이나 '아이'가 든 질문 {unsaid["questions"]}개의 답변입니다. 무료 나이나 추천 나이만 적은 답도 모두 셌습니다. {credit(data)}</p>
+<p>휴관, 휴무 같은 말이 나온 답은 {unsaid["closed"]}편입니다. 그래서 계획에 넣은 {len(spots)}곳은 직접 찾아봤습니다. <b>{len(limits)}곳은 만 {limits[0]}~{limits[-1]}세부터</b>이고, <b>{closed}곳은 매주 하루 쉽니다.</b> 찾지 못한 것은 못 찾았다고 적었습니다.</p>
+<p class="basis">'가족'이나 '아이'가 든 질문 {unsaid["questions"]}개의 답변입니다. 무료 나이나 추천 나이만 적은 답도 셌고, 휴무일을 확인하라는 말만 한 답도 셌습니다. {credit(data)}</p>
 </div>
 <div class="changes">
-<h2>이번 주 달라진 곳</h2>
+<h2 id="changes-title">이번 주 달라진 곳</h2>
 <h3>새로 4주 내내 나온 곳</h3>
 {names(changes["new"], "없습니다.")}
-<h3>이번 주에 빠진 곳</h3>
+<h3>빠진 곳</h3>
 {names(changes["gone"], "없습니다.")}
-<p class="basis">{date(week)} 측정을 지난주와 견줬습니다. 가족, 아이, 놀이시설 질문의 답변만 셌습니다. 빠진 곳은 지난주까지 4주 내내 나오다가 이번 주 답변에 없는 곳입니다.</p>
+<p class="basis">{date(week)} 측정을 지난주와 견줬습니다. 가족, 아이, 놀이시설 질문의 답변에서 수도권 {data["watched"]}곳만 살핍니다. 빠진 곳은 지난주까지 4주 내내 나오다가 이번 주 답변에 없는 곳입니다.</p>
 <p id="fresh" data-week="{week}">매주 월요일에 새 답변으로 다시 셉니다. 다음은 {date(next_count, year=False)}입니다.</p>
 </div>
 </div>

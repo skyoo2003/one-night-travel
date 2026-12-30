@@ -10,10 +10,10 @@ GENERAL = {"places-best-general", "places-best-general-2", "shopping-best-genera
 NOT_DOMESTIC_TRIP = re.compile("세계 최고|세계에서|해외|나라|살기 좋은|공연장|신혼여행")
 WITH_CHILDREN = re.compile("가족|아이")
 # Counted loosely (a fee limit or a suggested age is also an age), so the page never understates what the answers say.
-AGE = re.compile(r"\d(세(?![기계대])|살|개월)")
-CLOSED = re.compile("휴무|휴관|휴원|휴장|쉬는날|무휴")
+AGE = re.compile(r"\d\s*(세(?![기계대])|살|개월)")
+CLOSED = re.compile("휴무|휴관|휴원|휴장|쉬는 ?날|무휴")
 KST = datetime.timezone(datetime.timedelta(hours=9))
-Answer = collections.namedtuple("Answer", "week slug model family text names")  # text and names are normalized
+Answer = collections.namedtuple("Answer", "week slug model family text names raw")  # text and names are normalized, raw is the answer as written
 
 
 def norm(text):
@@ -67,7 +67,7 @@ def load_answers(weeks):
         for week, result in results.items():
             for r in result["responses"]:
                 if r["status"] == "ok":
-                    answers.append(Answer(week, slug, r["model_id"], family, norm(r["response_text"] or ""), {norm(e["name"]) for e in r["entities"]}))
+                    answers.append(Answer(week, slug, r["model_id"], family, norm(r["response_text"] or ""), {norm(e["name"]) for e in r["entities"]}, r["response_text"] or ""))
     return answers, used
 
 
@@ -99,18 +99,18 @@ def changes(answers, weeks, watched):
     for place in watched:
         seen = weeks_recommended(same, place["aliases"])
         before, now = seen >= set(weeks[:4]), seen >= set(weeks[1:])
-        listed = weeks_recommended(answers, place["aliases"]) >= set(weeks[1:])
-        if now and not before:
+        ever = weeks_recommended(answers, place["aliases"])  # what the two lists really showed, whichever AI said it
+        if now and not ever >= set(weeks[:4]):
             found["new"].append(place["name"])
-        elif before and not listed:
+        elif before and not ever >= set(weeks[1:]):
             found["gone"].append(place["name"])
     return found
 
 
 def unsaid(answers, used):
-    """How many answers about trips with children give any age or closed day."""
+    """How many answers about trips with children give any age in figures, or mention closed days at all."""
     asked = [a for a in answers if WITH_CHILDREN.search(used[a.slug])]
-    return {"questions": len({a.slug for a in asked}), "answers": len(asked), "age": sum(bool(AGE.search(a.text)) for a in asked), "closed": sum(bool(CLOSED.search(a.text)) for a in asked)}
+    return {"questions": len({a.slug for a in asked}), "answers": len(asked), "age": sum(bool(AGE.search(a.raw)) for a in asked), "closed": sum(bool(CLOSED.search(a.raw)) for a in asked)}
 
 
 def count(plans, verified):
@@ -128,7 +128,7 @@ def count(plans, verified):
     rows = [{"slug": slug, "text": used[slug], **weekly(answers, weeks[1:], slug, struck)} for slug in verified["weekly"] if slug in used]
     return {
         "weeks": weeks[1:], "questions": len(used), "answers": len(answers),
-        "weekly": [row for row in rows if all(row["seen"])], "changes": changes(five_weeks, weeks, verified["watched"]), "unsaid": unsaid(answers, used),
+        "weekly": [row for row in rows if all(row["seen"])], "changes": changes(five_weeks, weeks, verified["watched"]), "unsaid": unsaid(answers, used), "watched": len(verified["watched"]),
         "repeated": [{"name": r["name"], "weeksSeen": 4, "answersSeen": len(mentions(answers, r["aliases"]))} for r in struck],
     }
 

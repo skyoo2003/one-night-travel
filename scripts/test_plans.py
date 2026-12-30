@@ -11,7 +11,7 @@ WEEKS = ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"]
 
 
 def answer(week, *names, slug="zoo", model="a", text=""):
-    return build.Answer(week, slug, model, True, text, set(names))
+    return build.Answer(week, slug, model, True, build.norm(text), set(names), text)
 
 
 def spots(plan):
@@ -43,15 +43,16 @@ class PlansTest(unittest.TestCase):
             build.recent_weeks(monday, lambda week: False)
 
     def test_places_that_joined_or_left_the_list_this_week(self):
-        watched = [{"name": name, "aliases": [name]} for name in ("늘", "새로", "빠짐", "가끔", "새질문", "옛모델")]
+        watched = [{"name": name, "aliases": [name]} for name in ("늘", "새로", "빠짐", "가끔", "새질문", "옛모델", "이미")]
         answers = [answer(week, "늘") for week in WEEKS] + [answer(week, "새로") for week in WEEKS[1:]] + [answer(week, "빠짐") for week in WEEKS[:4]] + [answer(WEEKS[2], "가끔")]
         answers += [answer(week, "새질문", slug="late") for week in WEEKS[1:]]  # the question, not the place, is new
         answers += [answer(WEEKS[0], "옛모델", model="retired")] + [answer(week, "옛모델") for week in WEEKS[1:4]]
+        answers += [answer(WEEKS[0], "이미", model="retired")] + [answer(week, "이미") for week in WEEKS[1:]]  # on last week's list too
         self.assertEqual(build.changes(answers, WEEKS, watched), {"new": ["새로"], "gone": ["빠짐"]})
 
     def test_ages_and_closed_days_are_counted_only_in_questions_about_children(self):
         used = {"zoo": "아이랑 가기 좋은 동물원", "ski": "스키장"}
-        texts = ["만36개월미만무료", "3세대가즐기는곳매주월요일휴관", "유아의자가있는곳", "추천연령4세이상연중무휴"]
+        texts = ["만 36개월 미만 무료", "3세대가 즐기는 곳. 매주 월요일 휴관", "유아 의자가 있는 곳\n3. 세미원", "추천 연령: 4 세 이상, 연중무휴"]
         answers = [answer(WEEKS[1], text=text) for text in texts] + [answer(WEEKS[1], slug="ski", text="7세부터")]
         self.assertEqual(build.unsaid(answers, used), {"questions": 1, "answers": 4, "age": 2, "closed": 2})
 
