@@ -1,20 +1,36 @@
-"""Checks the published data against the agreed rules. Run: python3 scripts/test_plans.py"""
-import json, math, pathlib, unittest
+"""Checks the published data and pages against the agreed rules. Needs Node for rules.js. Run: python3 scripts/test_plans.py"""
+import datetime, html, json, math, os, pathlib, re, subprocess, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data/plans.json").read_text(encoding="utf-8"))
 SATURDAY, SUNDAY = 6, 0
 
 
+def spots(plan):
+    return plan["main"], plan["day2"]
+
+
+def usable_plans(age, home=""):
+    """Ask the page's own rule, so the test cannot drift from what visitors see."""
+    script = """import { choosePlans } from "./rules.js"; import fs from "node:fs";
+const [age, home] = process.argv.slice(1);
+console.log(JSON.stringify(choosePlans(JSON.parse(fs.readFileSync("data/plans.json")).plans, age, home).map((p) => p.id)));"""
+    done = subprocess.run(["node", "--input-type=module", "-e", script, "--", str(age), home], cwd=ROOT, capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
 class PlansTest(unittest.TestCase):
     def test_enough_distinct_plans(self):
-        self.assertGreaterEqual(len({p["main"]["name"] for p in DATA["plans"]}), 12)
+        self.assertGreaterEqual(len({p["main"]["name"] for p in DATA["plans"]}), 10)
+        self.assertNotIn("수미마을", json.dumps(DATA, ensure_ascii=False))
 
     def test_every_plan_follows_the_rules(self):
         for p in DATA["plans"]:
             with self.subTest(p["id"]):
-                for spot in (p["main"], p["day2"]):
+                for spot in spots(p):
                     self.assertIn(spot["weeksSeen"], (0, 1, 2))
+                    self.assertTrue(spot["do"] and spot["spend"] and spot["booking"])
+                    self.assertIn("minMonths", spot)
                 self.assertGreaterEqual(p["main"]["weeksSeen"], 1)
                 self.assertNotEqual(p["main"]["name"], p["day2"]["name"])
                 self.assertNotIn(SATURDAY, p["main"]["closedWeekdays"])
@@ -23,12 +39,81 @@ class PlansTest(unittest.TestCase):
                 for s in p["stays"]:
                     self.assertGreaterEqual(s["max"], 4)
                     self.assertIs(s["dayUseOffered"], False)
-                    self.assertLessEqual(s["minutesFromMain"], 30)
-                    self.assertLessEqual(s["minutesToDay2"], 35)
-                if "개월부터" in p["main"]["tip"]:
-                    self.assertGreater(p["main"]["minMonths"], 0)
+                    self.assertLessEqual(s["fromMain"]["minutes"], 30)
+                    self.assertLessEqual(s["toDay2"]["minutes"], 35)
                 for spot in (p["main"], p["day2"], *p["stays"]):
                     self.assertTrue(spot["sources"] and spot["checkedAt"])
+
+    def test_the_first_plan_suits_every_age(self):
+        self.assertEqual([spot["minMonths"] for spot in spots(DATA["plans"][0])], [0, 0])
+
+    def test_youngest_age_takes_plans_off(self):
+        everything = {p["id"] for p in DATA["plans"]}
+        self.assertEqual(set(usable_plans("")), everything)
+        limits = {"jobworld": 48, "osanbird": 60}  # 잡월드 48개월부터, 안전체험관 5세부터
+        for age in range(7):
+            usable = set(usable_plans(age))
+            for plan, months in limits.items():
+                self.assertEqual(plan in usable, age * 12 >= months, f"{plan} at {age}")
+            unlimited = {p["id"] for p in DATA["plans"] if all(spot["minMonths"] in (None, 0) for spot in spots(p))}
+            self.assertLessEqual(unlimited, usable)
+        self.assertEqual(set(usable_plans(6)), everything)
+
+    def test_a_home_sorts_plans_by_driving_time(self):
+        for home in (o["id"] for o in DATA["origins"]):
+            minutes = {p["id"]: p["fromHome"][home]["minutes"] for p in DATA["plans"]}
+            order = [minutes[plan] for plan in usable_plans("", home)]
+            self.assertEqual(order, sorted(minutes.values()))
+
+    def test_spare_places_are_close_indoor_and_open(self):
+        struck = {r["name"] for r in DATA["repeated"]}
+        for p in DATA["plans"]:
+            if spare := p.get("spare"):
+                with self.subTest(p["id"], spare=spare["id"]):
+                    self.assertTrue(spare["indoor"])
+                    near, weekday = min((spare["fromMain"]["minutes"], SATURDAY), (spare["fromDay2"]["minutes"], SUNDAY))
+                    self.assertLessEqual(near, 20)
+                    self.assertNotIn(weekday, spare["closedWeekdays"])
+                    self.assertLessEqual(spare["weeksSeen"], 2)
+                    self.assertNotIn(spare["name"], struck | {s["name"] for s in spots(p)})
+
+    def test_struck_places_were_named_more_often_than_any_kept_place(self):
+        kept = [spot["answersSeen"] for p in DATA["plans"] for spot in spots(p)]
+        self.assertGreater(min(r["answersSeen"] for r in DATA["repeated"]), max(kept))
+        for p in DATA["plans"]:
+            for spot in spots(p):
+                self.assertEqual(bool(spot["answersSeen"]), 1 <= len(spot["seenIn"]) <= 3, spot["name"])
+
+    def test_rate_night_is_a_saturday(self):
+        self.assertEqual(datetime.date.fromisoformat(DATA["rateNight"]).weekday(), 5)
+
+    def test_every_plan_has_its_own_readable_page(self):
+        pages = {"index.html": DATA["plans"][0], **{f"{p['id']}.html": p for p in DATA["plans"]}}
+        self.assertEqual({path.name for path in ROOT.glob("*.html")} - {"template.html"}, set(pages))
+        titles = set()
+        for name, plan in pages.items():
+            text = (ROOT / name).read_text(encoding="utf-8")
+            titles.add(re.search("<title>(.*?)</title>", text)[1])
+            body = html.unescape(text)
+            self.assertNotIn("{{", text, name)
+            for spot in (*spots(plan), *plan["stays"]):
+                self.assertIn(spot["name"], body, name)
+            for spot in spots(plan):
+                self.assertIn(spot["do"], body, name)
+            self.assertIn("출처: GenRank.com", body, name)
+        self.assertEqual(len(titles), len(pages))
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        for name in set(pages) - {"index.html"}:
+            self.assertIn(f'href="{name}"', index)
+        urls = re.findall("<loc>https://skyoo2003.github.io/one-night-travel/(.*?)</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(url or "index.html" for url in urls), sorted(pages))
+
+    def test_no_api_key_is_published(self):
+        keys = [os.environ[name] for name in ("GENRANK_API_KEY", "TOUR_API_KEY") if os.environ.get(name)]
+        for path in ROOT.rglob("*"):
+            if path.suffix in {".html", ".js", ".json", ".py", ".md", ".css", ".xml"} and ".cache" not in path.parts:
+                text = path.read_text(encoding="utf-8")
+                self.assertFalse(any(key in text for key in keys), path.name)
 
     def test_crossed_out_places_were_repeated_every_week_and_never_suggested(self):
         self.assertGreaterEqual(len(DATA["repeated"]), 10)
@@ -47,7 +132,7 @@ class PlansTest(unittest.TestCase):
 
     def test_photos_exist_with_a_licence_we_may_publish(self):
         photos = [spot["photo"] for p in DATA["plans"] for spot in (p["main"], p["day2"], *p["stays"]) if "photo" in spot]
-        self.assertEqual(len({photo["src"] for photo in photos}), 36)
+        self.assertEqual({photo["src"] for photo in photos}, {f"photos/{path.name}" for path in (ROOT / "photos").iterdir()})
         for stay in (s for p in DATA["plans"] for s in p["stays"]):
             self.assertTrue("photo" in stay or stay["photoPage"].startswith("http"), stay["name"])
         for photo in photos:

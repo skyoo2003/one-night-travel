@@ -1,7 +1,7 @@
 """GenRank and TourAPI clients. Responses are cached outside the published data; keys are masked in anything stored."""
 import hashlib, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent
 CACHE = pathlib.Path(os.environ.get("ONE_NIGHT_CACHE", ROOT / ".cache"))
 GENRANK_KEY = os.environ.get("GENRANK_API_KEY", "")
 TOUR_KEY = urllib.parse.unquote(os.environ.get("TOUR_API_KEY", ""))
@@ -70,11 +70,12 @@ def tour_photo(content_id):
     return url, int(kogl.removeprefix("Type"))
 
 
-def drive_minutes(points):
-    """Free-flow driving minutes between (lng, lat) points, OSRM on OpenStreetMap."""
+def drive_table(points):
+    """Free-flow {"km", "minutes"} by car between every pair of (lng, lat) points, OSRM on OpenStreetMap."""
     path = ";".join(f"{x},{y}" for x, y in points)
-    data = _cached("O" + path, f"https://router.project-osrm.org/table/v1/driving/{path}?annotations=duration", gap=1.1)
-    return [[round(seconds / 60) for seconds in row] for row in data["durations"]]
+    data = _cached("D" + path, f"https://router.project-osrm.org/table/v1/driving/{path}?annotations=duration,distance", gap=1.1)
+    return [[{"km": round(meters / 1000, 1), "minutes": round(seconds / 60)} for meters, seconds in zip(*rows)]
+            for rows in zip(data["distances"], data["durations"])]
 
 
 def drive_route(points):

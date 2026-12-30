@@ -67,7 +67,7 @@ const parseRoute = (text) => text.split(" ").map((pair) => pair.split(",").map(N
 export function drawPlanMap(box, area, plan, chosen) {
   const lngLat = (place) => [place.lng, place.lat];
   // Both routes set the frame, so switching stays does not move the map.
-  const frame = fit(box, [plan.main, plan.day2, ...plan.stays].map(lngLat).concat(plan.stays.flatMap((stay) => parseRoute(stay.route))), 44);
+  const frame = fit(box, [plan.main, plan.day2, ...plan.stays].map(lngLat).concat(plan.stays.flatMap((stay) => parseRoute(stay.route))), Math.min(44, box.clientHeight / 5));
   const roadPoints = parseRoute(chosen.route).map(frame.at);
   const road = `M${roadPoints.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}`;
   const other = plan.stays.find((stay) => stay !== chosen);
@@ -85,7 +85,11 @@ export function drawPlanMap(box, area, plan, chosen) {
   const towns = area
     .map((city) => ({ text: city.name, at: frame.at([city.lng, city.lat]) }))
     .map(({ text, at: [x, y] }) => ({ text, x, y, box: { x: x - text.length * 8, y: y - 10, w: text.length * 16, h: 20 } }))
-    .filter(({ box: b }) => b.x > 4 && b.y > 4 && b.x + b.w < frame.width - 4 && b.y + b.h < frame.height - 4 && !taken.some((t) => overlap(b, t)));
+    .filter(({ box: b }) => {
+      const fits = b.x > 4 && b.y > 4 && b.x + b.w < frame.width - 4 && b.y + b.h < frame.height - 4 && !taken.some((t) => overlap(b, t));
+      if (fits) taken.push(b);
+      return fits;
+    });
 
   box.replaceChildren(canvas(frame,
     land(area, frame),
