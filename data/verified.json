@@ -1,0 +1,932 @@
+{
+ "checkedAt": "2026-12-30",
+ "exampleChildAges": [
+  3,
+  5
+ ],
+ "places": {
+  "italy": {
+   "contentId": "2721583",
+   "contentTypeId": "12",
+   "name": "이탈리아마을 피노키오와 다빈치",
+   "aliases": [
+    "피노키오와다빈치",
+    "이탈리아마을"
+   ],
+   "closed": "연중무휴",
+   "closedWeekdays": [],
+   "tip": "전시관과 공연장이 있습니다. 야외 구간이 있어 따뜻하게 입어야 합니다.",
+   "sources": [
+    "http://www.pinovinci.com/",
+    "https://www.smimnews.com/news/travel-info/travel-spots/2026/12/22/20261222500248"
+   ]
+  },
+  "begonia": {
+   "contentId": "3512952",
+   "contentTypeId": "12",
+   "name": "가평베고니아새정원",
+   "aliases": [
+    "베고니아"
+   ],
+   "closed": "매월 둘째 수요일",
+   "closedWeekdays": [],
+   "tip": "실내 온실입니다. 겨울에는 오후 3시 전에 도착하는 편이 좋습니다.",
+   "sources": [
+    "https://begoniabirdpark.com/",
+    "https://www.ardentnews.co.kr/news/articleView.html?idxno=22378"
+   ]
+  },
+  "sinbi": {
+   "contentId": "4181928",
+   "contentTypeId": "12",
+   "name": "신비동물원 가평점",
+   "aliases": [
+    "신비동물원"
+   ],
+   "closed": "휴무일 안내 없음",
+   "closedWeekdays": [],
+   "tip": "실내 동물원입니다. 운영시간 안내가 서로 달라 방문 전에 031-585-8805로 확인하는 편이 좋습니다.",
+   "sources": [
+    "http://aquagarden.or.kr/News/?bmode=view&idx=17597734",
+    "https://datepop.co.kr/spots/14817/en",
+    "https://mom-mom.net/travel/places/65d409f6492c156da9e4bdfc"
+   ]
+  },
+  "edelweiss": {
+   "contentId": "2011992",
+   "contentTypeId": "12",
+   "name": "에델바이스 스위스 테마파크",
+   "aliases": [
+    "에델바이스"
+   ],
+   "closed": "연중무휴",
+   "closedWeekdays": [],
+   "tip": "야외 마을이라 눈이나 한파에는 시간이 바뀔 수 있습니다.",
+   "sources": [
+    "https://www.gptour.go.kr/tour/tour_view.jsp?menu=tour&submenu=&paramidx=TL0000119"
+   ]
+  },
+  "sumi": {
+   "contentId": "1807162",
+   "contentTypeId": "12",
+   "name": "수미마을 빙송어축제",
+   "aliases": [
+    "수미마을",
+    "양평빙송어"
+   ],
+   "closed": "연중무휴",
+   "closedWeekdays": [],
+   "tip": "축제는 2027년 3월 7일까지입니다. 날이 따뜻하면 얼음낚시가 안 될 수 있습니다.",
+   "sources": [
+    "https://soomyland.com",
+    "https://korean.visitkorea.or.kr/kfes/detail/fstvlDetail.do?cmsCntntsId=1762432"
+   ]
+  },
+  "fish": {
+   "contentId": "128226",
+   "contentTypeId": "12",
+   "name": "경기도 민물고기생태학습관",
+   "aliases": [
+    "민물고기생태학습관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 12시부터 1시까지는 입장할 수 없습니다.",
+   "sources": [
+    "https://fish.gg.go.kr/works/4041",
+    "https://www.famtimes.co.kr/news/articleView.html?idxno=706758"
+   ]
+  },
+  "sheep": {
+   "contentId": "2755456",
+   "contentTypeId": "12",
+   "name": "양평양떼목장",
+   "aliases": [
+    "양평양떼목장"
+   ],
+   "closed": "매주 화요일",
+   "closedWeekdays": [
+    2
+   ],
+   "tip": "입장권에 건초 한 봉지가 들어 있습니다. 3월까지 주말은 오후 5시 30분에 닫고, 매표는 1시간 전에 마감합니다. 야외라 바람이 센 날은 피합니다.",
+   "sources": [
+    "https://www.priviatravel.com/activity/product/detail/PRD3008701981",
+    "https://www.waug.com/ko/activities/109404",
+    "https://leisure-web.yanolja.com/leisure/10026506"
+   ]
+  },
+  "agri": {
+   "contentId": "2554274",
+   "contentTypeId": "12",
+   "name": "양평친환경농업박물관",
+   "aliases": [
+    "친환경농업박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 겨울에는 오후 5시에 닫습니다.",
+   "sources": [
+    "https://www.much.go.kr/cooperation/net/yan.do"
+   ]
+  },
+  "zoorarium": {
+   "contentId": "2782865",
+   "contentTypeId": "12",
+   "name": "쥬라리움 파주점",
+   "aliases": [
+    "쥬라리움파주",
+    "파주쥬라리움"
+   ],
+   "closed": "연중무휴",
+   "closedWeekdays": [],
+   "tip": "실내 동물원과 놀이 공간입니다. 놀이 공간에서는 양말을 신어야 합니다. 공식 안내가 실제와 다를 수 있다고 적혀 있어 070-8860-7542로 확인하는 편이 좋습니다.",
+   "sources": [
+    "https://zoorarium.com/branches/paju"
+   ]
+  },
+  "folkpaju": {
+   "contentId": "2738515",
+   "contentTypeId": "14",
+   "name": "국립민속박물관 파주",
+   "aliases": [
+    "민속박물관파주"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 어린이박물관은 온라인 예약이 있습니다.",
+   "sources": [
+    "https://www.nfm.go.kr/home/subIndex/1241.do"
+   ]
+  },
+  "zoozoo": {
+   "contentId": "127877",
+   "contentTypeId": "12",
+   "name": "쥬쥬랜드",
+   "aliases": [
+    "쥬쥬랜드",
+    "테마파크쥬쥬",
+    "테마동물원쥬쥬"
+   ],
+   "closed": "매주 월요일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "겨울에는 회전썰매를 운영합니다.",
+   "sources": [
+    "https://zoozoo.kr/"
+   ]
+  },
+  "goyangkids": {
+   "contentId": "2551413",
+   "contentTypeId": "14",
+   "name": "고양어린이박물관",
+   "aliases": [
+    "고양어린이박물관",
+    "고양시어린이박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "온라인 예매가 필요합니다.",
+   "sources": [
+    "https://www.goyangcm.or.kr/",
+    "https://access.visitkorea.or.kr/ms/detail.do?cotId=d9b3a96e-e297-4170-95d7-3783afba07e2"
+   ]
+  },
+  "baekje": {
+   "contentId": "1916296",
+   "contentTypeId": "14",
+   "name": "한성백제박물관",
+   "aliases": [
+    "한성백제박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 상설전시실이 2026년 12월 22일에 다시 열었습니다.",
+   "sources": [
+    "http://baekjemuseum.seoul.go.kr"
+   ]
+  },
+  "baekjekids": {
+   "contentId": "130274",
+   "contentTypeId": "14",
+   "name": "서울백제어린이박물관",
+   "aliases": [
+    "백제어린이박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 주말은 예약제입니다.",
+   "sources": [
+    "http://baekjemuseum.seoul.go.kr"
+   ]
+  },
+  "seoullife": {
+   "contentId": "2638474",
+   "contentTypeId": "12",
+   "name": "서울생활사박물관",
+   "aliases": [
+    "서울생활사박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 어린이체험실은 예약제입니다.",
+   "sources": [
+    "https://museum.seoul.go.kr/sulm"
+   ]
+  },
+  "nowon": {
+   "contentId": "2745731",
+   "contentTypeId": "14",
+   "name": "노원천문우주과학관",
+   "aliases": [
+    "노원천문우주과학관",
+    "노원우주학교"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "12시부터 1시까지는 전시물 점검 시간입니다.",
+   "sources": [
+    "https://www.nowoncosmos.or.kr/",
+    "https://jr.etnews.com/20260511000384"
+   ]
+  },
+  "changgyeong": {
+   "contentId": "126511",
+   "contentTypeId": "12",
+   "name": "창경궁과 대온실",
+   "aliases": [
+    "창경궁"
+   ],
+   "closed": "매주 월요일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "대온실은 실내입니다. 겨울에는 오후 5시 30분 전에 봐야 합니다.",
+   "sources": [
+    "https://royal.khs.go.kr/ROYAL/contents/R702000000.do"
+   ]
+  },
+  "sori": {
+   "contentId": "2678273",
+   "contentTypeId": "14",
+   "name": "서울우리소리박물관",
+   "aliases": [
+    "우리소리박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 소리를 직접 듣고 만져 보는 전시가 있습니다.",
+   "sources": [
+    "https://museum.seoul.go.kr/sekm"
+   ]
+  },
+  "maritime": {
+   "contentId": "3447437",
+   "contentTypeId": "14",
+   "name": "국립인천해양박물관",
+   "aliases": [
+    "인천해양박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 어린이박물관은 예약이 필요합니다.",
+   "sources": [
+    "https://www.inmm.or.kr/ko/place/display/list.do"
+   ]
+  },
+  "openport": {
+   "contentId": "2601710",
+   "contentTypeId": "14",
+   "name": "인천개항박물관",
+   "aliases": [
+    "인천개항박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "만 12세 이하는 무료입니다.",
+   "sources": [
+    "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=248250",
+    "https://www.famtimes.co.kr/news/articleView.html?idxno=707758"
+   ]
+  },
+  "jobworld": {
+   "contentId": "1907759",
+   "contentTypeId": "14",
+   "name": "한국잡월드 어린이체험관",
+   "aliases": [
+    "잡월드"
+   ],
+   "closed": "매주 일요일, 1월 1일",
+   "closedWeekdays": [
+    0
+   ],
+   "tip": "체험은 48개월부터입니다. 더 어린 아이는 체험할 수 없습니다.",
+   "sources": [
+    "https://www.koreajobworld.or.kr/reserve/ind/child/100157"
+   ],
+   "minMonths": 48
+  },
+  "moka": {
+   "contentId": "2371001",
+   "contentTypeId": "14",
+   "name": "현대어린이책미술관",
+   "aliases": [
+    "어린이책미술관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "만 3세 미만은 보호자와 함께 들어갑니다.",
+   "sources": [
+    "https://www.hmoka.org/visit/information/main.do"
+   ]
+  },
+  "njp": {
+   "contentId": "631003",
+   "contentTypeId": "14",
+   "name": "백남준아트센터",
+   "aliases": [
+    "백남준아트센터"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 움직이는 화면과 소리 작품이 많습니다.",
+   "sources": [
+    "https://njp.ggcf.kr"
+   ]
+  },
+  "map": {
+   "contentId": "130744",
+   "contentTypeId": "14",
+   "name": "국립지도박물관",
+   "aliases": [
+    "지도박물관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료입니다. 12시부터 1시까지는 입장할 수 없습니다.",
+   "sources": [
+    "https://www.ngii.go.kr/map/main.do",
+    "https://m.news.nate.com/view/20261201n02286"
+   ]
+  },
+  "osanbird": {
+   "contentId": "3057781",
+   "contentTypeId": "12",
+   "name": "오산버드파크",
+   "aliases": [
+    "오산버드파크"
+   ],
+   "closed": "연중무휴",
+   "closedWeekdays": [],
+   "tip": "실내이고 유모차를 쓸 수 있습니다. 입장은 오후 6시에 마감합니다. 방문 전에 031-935-5757로 확인하는 편이 좋습니다.",
+   "sources": [
+    "https://pf.kakao.com/_vRjUG",
+    "https://www.ktriptips.com/kor/tourspot/3057781"
+   ]
+  },
+  "safety": {
+   "contentId": "3012433",
+   "contentTypeId": "12",
+   "name": "경기도국민안전체험관",
+   "aliases": [
+    "국민안전체험관"
+   ],
+   "closed": "매주 월요일, 1월 1일",
+   "closedWeekdays": [
+    1
+   ],
+   "tip": "무료이고 예약이 필요합니다. 유아 코스는 5세부터입니다.",
+   "sources": [
+    "https://ggsec.gg.go.kr/sub02_01_01"
+   ]
+  }
+ },
+ "stays": {
+  "casa": {
+   "contentId": "4149144",
+   "contentTypeId": "32",
+   "name": "까사스위스펜션",
+   "room": "까사 동 독채",
+   "base": 6,
+   "max": 20,
+   "link": "https://tourvis.com/hotel/hotels/1553814",
+   "sources": [
+    "https://tourvis.com/hotel/hotels/1553814",
+    "https://ryokan-pass.com/hotel/pension_swiss"
+   ],
+   "note": "큰 독채라 4인에게는 넓습니다.",
+   "dayUseOffered": false
+  },
+  "chateau": {
+   "contentId": "4144992",
+   "contentTypeId": "32",
+   "name": "샤또드설곡",
+   "room": "샤또드설곡 독채",
+   "base": 4,
+   "max": 8,
+   "link": "https://ggtour.or.kr/travel-info/accommodation/45fabc08-fb3e-4f34-809a-9c331cdfdde1",
+   "sources": [
+    "https://ggtour.or.kr/travel-info/accommodation/45fabc08-fb3e-4f34-809a-9c331cdfdde1",
+    "https://mom-mom.net/travel/places/6904585f6143ad70b2349573"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "sonobelle": {
+   "contentId": "136060",
+   "contentTypeId": "32",
+   "name": "소노벨 양평",
+   "room": "패밀리",
+   "base": 4,
+   "max": 6,
+   "link": "https://www.sonohotelsresorts.com/belle_yp",
+   "sources": [
+    "https://www.sonohotelsresorts.com/belle_yp/resort/detail/RM00000451"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "mirinae": {
+   "contentId": "2755846",
+   "contentTypeId": "32",
+   "name": "미리내리조트",
+   "room": "단층",
+   "base": 4,
+   "max": 6,
+   "link": "https://www.healbeingclub.com/garden/rooms",
+   "sources": [
+    "https://www.healbeingclub.com/garden/rooms",
+    "https://www.ardentnews.co.kr/news/articleView.html?idxno=22391"
+   ],
+   "note": "지금 이름은 미리내힐빙클럽입니다. 객실에서 취사할 수 없습니다.",
+   "dayUseOffered": false
+  },
+  "terra": {
+   "contentId": "2622255",
+   "contentTypeId": "32",
+   "name": "파주테라펜션테라카페",
+   "room": "애플",
+   "base": 4,
+   "max": 8,
+   "link": "http://theterra.co.kr/",
+   "sources": [
+    "http://theterra.co.kr/content/rooms8.php"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "sallim": {
+   "contentId": "2603894",
+   "contentTypeId": "32",
+   "name": "파주 한옥마을 살림채 펜션",
+   "room": "별채 204",
+   "base": 4,
+   "max": 8,
+   "link": "https://tourvis.com/hotel/hotels/154116",
+   "sources": [
+    "https://tourvis.com/hotel/hotels/154116",
+    "https://www.oneulbamn.com/service/list_detail?p_id=TPORT_20511&startdate=20260930&enddate=20261001&ppnum=2"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "ymca": {
+   "contentId": "2818337",
+   "contentTypeId": "32",
+   "name": "고양국제청소년문화센터 유스센터",
+   "room": "4인실",
+   "base": 4,
+   "max": 4,
+   "link": "https://www.ktriptips.com/kor/stay/2818337",
+   "sources": [
+    "https://www.ktriptips.com/kor/stay/2818337",
+    "https://www.koreatriptips.com/accommodation/2818337.html"
+   ],
+   "note": "영유아도 인원에 포함됩니다.",
+   "dayUseOffered": false
+  },
+  "lotteworld": {
+   "contentId": "142766",
+   "contentTypeId": "32",
+   "name": "롯데호텔 월드",
+   "room": "레지덴셜 디럭스 더블더블",
+   "base": 4,
+   "max": 4,
+   "link": "https://www.lottehotel.com/world-hotel/ko/rooms/residential-deluxe-doubledouble-room",
+   "sources": [
+    "https://www.lottehotel.com/world-hotel/ko/rooms/residential-deluxe-doubledouble-room"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "militopia": {
+   "contentId": "2476860",
+   "contentTypeId": "32",
+   "name": "위례 밀리토피아 호텔 바이마린",
+   "room": "온돌 스위트",
+   "base": 2,
+   "max": 4,
+   "link": "https://www.booking.com/hotel/kr/militopia.html",
+   "sources": [
+    "https://www.booking.com/hotel/kr/militopia.html",
+    "http://militopiahotel.com/page.php?Main=2&sub=4"
+   ],
+   "note": "4인은 인원 추가비가 있습니다.",
+   "dayUseOffered": false
+  },
+  "ninetree": {
+   "contentId": "3079823",
+   "contentTypeId": "32",
+   "name": "나인트리 바이 파르나스 서울 동대문",
+   "room": "쿼드러플",
+   "base": 4,
+   "max": 4,
+   "link": "https://www.ninetreehotels.com/nth4/",
+   "sources": [
+    "https://www.ninetreehotels.com/nth4/"
+   ],
+   "note": "벙커 침대 2개입니다.",
+   "dayUseOffered": false
+  },
+  "orakai-insadong": {
+   "contentId": "3464880",
+   "contentTypeId": "32",
+   "name": "오라카이 인사동 스위츠",
+   "room": "2베드룸",
+   "base": 3,
+   "max": 4,
+   "link": "https://insa.orakaihotels.com/kr/room/roomView.asp?page_code=room%5Ftwo",
+   "sources": [
+    "https://insa.orakaihotels.com/kr/room/roomView.asp?page_code=room%5Ftwo",
+    "https://nol.yanolja.com/stay/domestic/3000869",
+    "https://www.tripstore.kr/domestic/properties/01a084f9-c7c3-7e82-a7cc-664666e1671a"
+   ],
+   "note": "네 번째 사람은 추가비가 있을 수 있습니다.",
+   "dayUseOffered": false
+  },
+  "oakwood": {
+   "contentId": "2007951",
+   "contentTypeId": "32",
+   "name": "오크우드 프리미어 인천",
+   "room": "2베드룸 슈페리어",
+   "base": 4,
+   "max": 5,
+   "link": "https://www.homehmc.com/ko/oakwood-incheon-songdo/",
+   "sources": [
+    "https://www.homehmc.com/ko/oakwood-incheon-songdo/",
+    "https://www.booking.com/hotel/kr/oakwood-premier-incheon.html",
+    "https://www.allmytour.com/products/241",
+    "https://nol.yanolja.com/stay/domestic/3001227"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "gyeongwonjae": {
+   "contentId": "2475088",
+   "contentTypeId": "32",
+   "name": "경원재 바이 워커힐",
+   "room": "시그니처 그랜드 가든 스파 스위트",
+   "base": 4,
+   "max": 6,
+   "link": "https://www.gwjbywalkerhill.com/view/viewLink.do?page=homepage%2FKOR%2Faccommodation%2FroyalSuite",
+   "sources": [
+    "https://www.gwjbywalkerhill.com/view/viewLink.do?page=homepage%2FKOR%2Faccommodation%2FroyalSuite",
+    "https://www.ajunews.com/view/20261014174423454"
+   ],
+   "note": "가격이 높은 스위트입니다.",
+   "dayUseOffered": false
+  },
+  "orakai-cgs": {
+   "contentId": "3466132",
+   "contentTypeId": "32",
+   "name": "오라카이 청계산 호텔",
+   "room": "쿼드러플",
+   "base": 4,
+   "max": 4,
+   "link": "https://cgs.orakaihotels.com/kr/",
+   "sources": [
+    "https://nol.yanolja.com/stay/domestic/3017023?roomTypeId=714495&ratePlanId=856502"
+   ],
+   "note": "객실 두 개를 이어 붙인 방입니다.",
+   "dayUseOffered": false
+  },
+  "goldentulip": {
+   "contentId": "3079710",
+   "contentTypeId": "32",
+   "name": "골든튤립에버 용인호텔",
+   "room": "디럭스 쿼드러플",
+   "base": 4,
+   "max": 4,
+   "link": "https://gt-yongin.com/",
+   "sources": [
+    "https://nol.yanolja.com/stay/domestic/3016379",
+    "https://oneulbamn.com/service/list_detail?p_id=TPORT_131126&startdate=20261206&enddate=20261207&ppnum=2"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  },
+  "bezanson": {
+   "contentId": "136063",
+   "contentTypeId": "32",
+   "name": "한화리조트 용인 베잔송",
+   "room": "디럭스",
+   "base": 4,
+   "max": 4,
+   "link": "https://www.hanwharesort.co.kr/irsweb/resort3/resort/rs_room.do?bp_cd=0401",
+   "sources": [
+    "https://www.hanwharesort.co.kr/irsweb/resort3/resort/rs_room.do?bp_cd=0401"
+   ],
+   "note": "",
+   "dayUseOffered": false
+  }
+ },
+ "plans": [
+  {
+   "main": "osanbird",
+   "stays": [
+    "bezanson",
+    "goldentulip"
+   ],
+   "day2": "safety"
+  },
+  {
+   "main": "italy",
+   "stays": [
+    "casa",
+    "chateau"
+   ],
+   "day2": "begonia"
+  },
+  {
+   "main": "sinbi",
+   "stays": [
+    "casa",
+    "chateau"
+   ],
+   "day2": "edelweiss"
+  },
+  {
+   "main": "sumi",
+   "stays": [
+    "sonobelle",
+    "mirinae"
+   ],
+   "day2": "fish"
+  },
+  {
+   "main": "sheep",
+   "stays": [
+    "sonobelle",
+    "mirinae"
+   ],
+   "day2": "agri"
+  },
+  {
+   "main": "zoorarium",
+   "stays": [
+    "terra",
+    "sallim"
+   ],
+   "day2": "folkpaju"
+  },
+  {
+   "main": "zoozoo",
+   "stays": [
+    "ymca",
+    "sallim"
+   ],
+   "day2": "goyangkids"
+  },
+  {
+   "main": "baekje",
+   "stays": [
+    "lotteworld",
+    "militopia"
+   ],
+   "day2": "baekjekids"
+  },
+  {
+   "main": "seoullife",
+   "stays": [
+    "ninetree",
+    "orakai-insadong"
+   ],
+   "day2": "nowon"
+  },
+  {
+   "main": "changgyeong",
+   "stays": [
+    "ninetree",
+    "orakai-insadong"
+   ],
+   "day2": "sori"
+  },
+  {
+   "main": "maritime",
+   "stays": [
+    "oakwood",
+    "gyeongwonjae"
+   ],
+   "day2": "openport"
+  },
+  {
+   "main": "jobworld",
+   "stays": [
+    "orakai-cgs",
+    "militopia"
+   ],
+   "day2": "moka"
+  },
+  {
+   "main": "njp",
+   "stays": [
+    "goldentulip",
+    "bezanson"
+   ],
+   "day2": "map"
+  }
+ ],
+ "repeated": [
+  {
+   "name": "에버랜드",
+   "aliases": [
+    "에버랜드",
+    "용인에버랜드"
+   ]
+  },
+  {
+   "name": "롯데월드 어드벤처",
+   "aliases": [
+    "롯데월드어드벤처",
+    "롯데월드",
+    "잠실롯데월드"
+   ]
+  },
+  {
+   "name": "서울대공원",
+   "aliases": [
+    "서울대공원",
+    "서울대공원동물원",
+    "과천서울대공원"
+   ]
+  },
+  {
+   "name": "아쿠아플라넷 일산",
+   "aliases": [
+    "아쿠아플라넷일산",
+    "한화아쿠아플라넷일산",
+    "일산아쿠아플라넷"
+   ]
+  },
+  {
+   "name": "롯데월드 아쿠아리움",
+   "aliases": [
+    "롯데월드아쿠아리움"
+   ]
+  },
+  {
+   "name": "코엑스 아쿠아리움",
+   "aliases": [
+    "코엑스아쿠아리움",
+    "씨라이프코엑스아쿠아리움",
+    "sealife코엑스아쿠아리움"
+   ]
+  },
+  {
+   "name": "서울어린이대공원",
+   "aliases": [
+    "서울어린이대공원",
+    "서울어린이대공원동물원",
+    "어린이대공원"
+   ]
+  },
+  {
+   "name": "국립과천과학관",
+   "aliases": [
+    "국립과천과학관"
+   ]
+  },
+  {
+   "name": "서울랜드",
+   "aliases": [
+    "서울랜드",
+    "과천서울랜드"
+   ]
+  },
+  {
+   "name": "국립중앙박물관",
+   "aliases": [
+    "국립중앙박물관"
+   ]
+  },
+  {
+   "name": "캐리비안베이",
+   "aliases": [
+    "캐리비안베이",
+    "용인캐리비안베이"
+   ]
+  },
+  {
+   "name": "웅진플레이도시",
+   "aliases": [
+    "웅진플레이도시",
+    "부천웅진플레이도시"
+   ]
+  },
+  {
+   "name": "안성팜랜드",
+   "aliases": [
+    "안성팜랜드",
+    "농협경제지주안성팜랜드"
+   ]
+  },
+  {
+   "name": "원마운트 워터파크",
+   "aliases": [
+    "원마운트워터파크",
+    "원마운트",
+    "일산원마운트"
+   ]
+  },
+  {
+   "name": "국립어린이과학관",
+   "aliases": [
+    "국립어린이과학관"
+   ]
+  },
+  {
+   "name": "아침고요가족동물원",
+   "aliases": [
+    "아침고요가족동물원",
+    "아침고요동물원",
+    "가평아침고요가족동물원"
+   ]
+  },
+  {
+   "name": "서울상상나라",
+   "aliases": [
+    "서울상상나라"
+   ]
+  },
+  {
+   "name": "국립민속박물관(서울)",
+   "aliases": [
+    "국립민속박물관",
+    "국립민속박물관어린이박물관"
+   ]
+  },
+  {
+   "name": "서울숲",
+   "aliases": [
+    "서울숲"
+   ]
+  },
+  {
+   "name": "테르메덴",
+   "aliases": [
+    "테르메덴",
+    "이천테르메덴"
+   ]
+  },
+  {
+   "name": "경기도어린이박물관",
+   "aliases": [
+    "경기도어린이박물관"
+   ]
+  },
+  {
+   "name": "서대문자연사박물관",
+   "aliases": [
+    "서대문자연사박물관"
+   ]
+  }
+ ]
+}
